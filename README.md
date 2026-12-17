@@ -32,6 +32,12 @@ between three screens, or use the arrows and keys on a desktop.
 
 The screenshots show made-up decks.
 
+**[Try the demo](https://n0tascooby.github.io/HandsOff-Anki/demo/)**: a pretend GobSmart with Spanish words and
+Cockney rhyming slang. Tap through it, or allow the microphone and say "Command random": voice
+commands run in your browser, as in the real app. The voices are recorded in advance, the cards are
+made up and nothing is saved. Built by `python demo/build.py` and published by
+`.github/workflows/demo.yml` (see `demo/`).
+
 ## Local first
 
 Every AI part can run on your own machine. No API key, no subscription, no
@@ -235,6 +241,6 @@ docker compose run --rm --build test
 [Kyutai Pocket TTS](https://huggingface.co/kyutai/pocket-tts) (code MIT, model
 CC BY 4.0), [Piper](https://github.com/OHF-voice/piper1-gpl) (GPL-3.0, each voice
 under its own license) Ollama and [KaTeX](https://katex.org) (MIT). Models are downloaded at build or first start,
-not shipped in this repository. Icons are from [Lucide](https://lucide.dev) (ISC); the logo
+not shipped in this repository; the demo ships a few hundred short clips made with Pocket TTS (CC BY 4.0). Icons are from [Lucide](https://lucide.dev) (ISC); the logo
 lettering and the streak use [Lilita One](https://fonts.google.com/specimen/Lilita+One)
 (SIL Open Font License, `app/web/fonts/OFL.txt`).

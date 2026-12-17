@@ -34,6 +34,12 @@ zwischen drei Bildschirmen, oder nutze am Rechner Pfeile und Tasten.
 
 Die Screenshots zeigen erfundene Stapel und die englische Oberfläche.
 
+**[Zur Demo](https://n0tascooby.github.io/HandsOff-Anki/demo/)**: eine Spiel-Version von GobSmart mit
+spanischen Wörtern und Cockney Rhyming Slang (englisch). Durchtippen, oder Mikrofon erlauben und
+„Command random“ sagen (englische Befehle; auf Deutsch in den Einstellungen umschalten): Die Sprachbefehle laufen wie in der echten App im Browser. Die
+Stimmen sind vorab aufgenommen, die Karten erfunden, nichts wird gespeichert. Gebaut mit
+`python demo/build.py`, veröffentlicht von `.github/workflows/demo.yml` (siehe `demo/`).
+
 ## Lokal zuerst
 
 Jeder KI-Teil kann auf deinem eigenen Rechner laufen. Kein API-Schlüssel, kein
@@ -256,7 +262,8 @@ docker compose run --rm --build test
 CC BY 4.0), [Piper](https://github.com/OHF-voice/piper1-gpl) (GPL-3.0, jede
 Stimme unter ihrer eigenen Lizenz), Ollama und [KaTeX](https://katex.org) (MIT).
 Modelle werden beim Bauen oder ersten Start heruntergeladen und nicht in diesem
-Repository mitgeliefert. Die Symbole stammen von [Lucide](https://lucide.dev)
+Repository mitgeliefert; die Demo enthält einige hundert kurze Clips, erzeugt mit
+Pocket TTS (CC BY 4.0), und lädt beim Bauen Vosk samt Modellen herunter. Die Symbole stammen von [Lucide](https://lucide.dev)
 (ISC); Logoschrift und Streak nutzen
 [Lilita One](https://fonts.google.com/specimen/Lilita+One) (SIL Open Font
 License, `app/web/fonts/OFL.txt`).

@@ -68,3 +68,16 @@ a requirement, add it here in the same turn.
 - Anyone must be able to load their own cards and have them work without editing
   files. One user per installation. Plan: REFACTOR.md.
 - Arrow chains are told as a sequence ("A, dann B, danach C").
+
+## Demo page
+
+- The GitHub Pages demo is built into `_site/demo` (not committed) by `.github/workflows/demo.yml`
+  (Pages source: GitHub Actions). It is the real web app run against `demo/shim.js` (a stand-in
+  server) with pretend cards (`demo/content.py`, written from scratch: never cards from the owner's
+  collection or `test_decks/`) and a synthetic review history. Voice commands work in it (Vosk in
+  the browser; the build downloads the pinned recogniser and models into `demo/cache`).
+- Its speech is made ahead of time with the voices chosen on the settings page of the running stack
+  (local ones only), and kept in `demo/audio`. Rebuild: `python demo/build.py` (`audio` needs
+  `docker compose up -d`; `site` alone needs only a network the first time). Re-run `audio` after
+  changing `demo/content.py`; the Action rebuilds the page when `app/web` changes.
+- The demo must never take a password or send anything anywhere: AnkiWeb sign-in is switched off in it.

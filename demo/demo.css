@@ -1,0 +1,10 @@
+/* What the demo changes about the app's own look: a thin strip on top, and no way to sign in anywhere. */
+#demoBar {
+  flex: none; box-sizing: border-box; height: 1.6rem; margin: 0; padding: 0 .8rem;
+  display: flex; align-items: center; justify-content: center; gap: .5rem; white-space: nowrap; overflow: hidden;
+  font-size: .78rem; color: var(--mut); background: #0b0d10; border-bottom: 1px solid var(--line);
+}
+#demoBar strong { color: #5b8def; }
+#demoBar a { color: #8db4ff; }
+#decks:not([hidden]), #review { height: calc(100dvh - 1.6rem); }
+#settingsView .panel:has(#syncLogin), #pregen, [data-action="logout"] { display: none; }

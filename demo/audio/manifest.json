@@ -1,0 +1,874 @@
+{
+ "voices": {
+  "de": "pocket:juergen",
+  "en": "pocket:anna",
+  "es": "pocket:lola"
+ },
+ "items": {
+  "c0:q:0": [
+   "218b637bcbd9ed4eff83777b3737416c"
+  ],
+  "c0:a:0": [
+   "11d6db0ffa60ede36a6c1a114ece7208"
+  ],
+  "c1:q:0": [
+   "65e3a26e8cb0424453f33d3afc576d0d"
+  ],
+  "c1:a:0": [
+   "55ee353db4b34bf4bbde3b7527fe2f3b"
+  ],
+  "c1:explain:0": [
+   "26cc3d1f32570791e4ec1f706e48ecba"
+  ],
+  "c2:q:0": [
+   "a36fa7519b6ff62f35160e4583f18681"
+  ],
+  "c2:a:0": [
+   "baf4b24d2754743077c1a861ccabfaa5"
+  ],
+  "c2:explain:0": [
+   "209c40a6af4b27d1d4c5bdc55b7cf340"
+  ],
+  "c3:q:0": [
+   "bafb4dfbb826bc12aaebf7031c3de59e"
+  ],
+  "c3:a:0": [
+   "a393cb03e40915e753e5783152cb730d"
+  ],
+  "c4:q:0": [
+   "ee530ff840591a8292d79d381e3d2e13"
+  ],
+  "c4:a:0": [
+   "a624567c2a8cf56f5da9d21489ad9875"
+  ],
+  "c5:q:0": [
+   "8ba07f0685b7bbe3668ba8200c799fd2"
+  ],
+  "c5:a:0": [
+   "cc03bc479e39a04b8a31a4fd500c9176"
+  ],
+  "c5:explain:0": [
+   "b57e7f071c0a093553429a387945ee02"
+  ],
+  "c6:q:0": [
+   "71bfad894d3911708dc00ab816bb6566"
+  ],
+  "c6:a:0": [
+   "766116697ad2aa94f5bdf4ed310278b7"
+  ],
+  "c7:q:0": [
+   "87cc566ac2026d54995fd364085e1e18"
+  ],
+  "c7:a:0": [
+   "b55dd10cefcbd7125b20b9e0e836406a"
+  ],
+  "c8:q:0": [
+   "901f40a273d88daa96846797f6a8cf19"
+  ],
+  "c8:a:0": [
+   "025169ddfdb24f16086cc902ee843847"
+  ],
+  "c9:q:0": [
+   "dbd20845b8468a413da66faa901480d7"
+  ],
+  "c9:a:0": [
+   "368d7c4e8f0ff4c0f85d6a63465b9f0e"
+  ],
+  "c9:explain:0": [
+   "a571cdea9f7c99d66203a01a2495aff9"
+  ],
+  "c10:q:0": [
+   "e89d06895ea591560e135101940c6704"
+  ],
+  "c10:a:0": [
+   "3b3820279ddc9b535a551c20eb6536d0"
+  ],
+  "c11:q:0": [
+   "7e350369e2b0660d2d2bc87d576f3481"
+  ],
+  "c11:a:0": [
+   "8ec74d7163891a7a70c1e377f4743389"
+  ],
+  "c12:q:0": [
+   "c8d2348494473d0a7da2475ed71672cc"
+  ],
+  "c12:a:0": [
+   "c38206b83a949d5b030957643e02a45f"
+  ],
+  "c13:q:0": [
+   "c508d19093daa213eb4fee744c686c70"
+  ],
+  "c13:a:0": [
+   "ef49451bf0bf7459e681b01f0dbf6f9f"
+  ],
+  "c13:explain:0": [
+   "2e500d23e99639bf536e198ac4203803"
+  ],
+  "c14:q:0": [
+   "c7c5c32aa6362563e2337fcb2973bb77"
+  ],
+  "c14:a:0": [
+   "c21183fb3bc52226e205c22beb494b0b"
+  ],
+  "c15:q:0": [
+   "2ffe23db2eb55e47c33f52c2d897b158"
+  ],
+  "c15:a:0": [
+   "29e03dfacbc445421e570913778acf85"
+  ],
+  "c16:q:0": [
+   "99b03fe4586a04e888062215b4b3efda"
+  ],
+  "c16:a:0": [
+   "e21a36528a4760db31f46e22bea8f562"
+  ],
+  "c17:q:0": [
+   "8a278a33cd30afa85abdad708787e6b5"
+  ],
+  "c17:a:0": [
+   "367e78f2051719dc485dab948e483cba"
+  ],
+  "c17:explain:0": [
+   "0f85eb1a35599d83fd7ec5c7a71705f5"
+  ],
+  "c18:q:0": [
+   "0440879f8b05d19219e14c0fa370c6fc"
+  ],
+  "c18:a:0": [
+   "906604b4a3f7b55ad26e9d146367600e"
+  ],
+  "c19:q:0": [
+   "0a2884a0e793374c77d6e8c03c986074"
+  ],
+  "c19:a:0": [
+   "ea9fd395fdd5a8e8589b5e4a821ecdc1"
+  ],
+  "c20:q:0": [
+   "49e31f4df93366793bfe2587276b9a5a"
+  ],
+  "c20:a:0": [
+   "9a9e2739a9da597d112463adf70f05cb"
+  ],
+  "c21:q:0": [
+   "94f55a715aa78f5652d7816070a5c36f"
+  ],
+  "c21:a:0": [
+   "1bade68c9a9dc6dc44ba0ac2533f3d63"
+  ],
+  "c22:q:0": [
+   "148fcbf3bda6eebf90922a921ca7bfa1"
+  ],
+  "c22:a:0": [
+   "de46b499c0cbce3a7c7e4ab010cf1472"
+  ],
+  "c23:q:0": [
+   "9395c202710dabb742776117022834b9"
+  ],
+  "c23:a:0": [
+   "0e2eb876f1ff6b613962e79c62f02637"
+  ],
+  "c24:q:0": [
+   "f5878cc33ccb472a0316d903c2ad0e6c"
+  ],
+  "c24:a:0": [
+   "d68d43b84f345590794e03d08569effc"
+  ],
+  "c24:ex:0": [
+   "0a5fae47ca4986588c41c45093ab9a89"
+  ],
+  "c24:explain:0": [
+   "9aeb8997c5b737a7e16d304e14a2ee2d"
+  ],
+  "c24:explain:1": [
+   "2fb199235776af2f2a8ebf342351c78f"
+  ],
+  "c25:q:0": [
+   "db472f749e5efbac024ba93871aa585a"
+  ],
+  "c25:a:0": [
+   "44246edeca0fe07888cbc8e48d6f518c"
+  ],
+  "c25:ex:0": [
+   "cd99adf8a86b61b7b855240c2b19cf9b"
+  ],
+  "c25:explain:0": [
+   "686178bca3d6ee1ec872e4453079a8b4"
+  ],
+  "c26:q:0": [
+   "0aa8f973667a648a7956b704fed2b4a6"
+  ],
+  "c26:a:0": [
+   "744245ccea103750ee55d9ecebcbc906"
+  ],
+  "c26:explain:0": [
+   "0cc1343ad5d34912c8470b5fdc2bc061"
+  ],
+  "c27:q:0": [
+   "98f6cb90ed0b04b182b843b364994daa"
+  ],
+  "c27:a:0": [
+   "ec65bd93b301b587f0b132981b2f7bcf"
+  ],
+  "c27:ex:0": [
+   "2d1854e963a21e14eda862f6a2038e2d"
+  ],
+  "c27:explain:0": [
+   "1e2b66a0f9d974f26278fdc48d56a4a6"
+  ],
+  "c27:explain:1": [
+   "2fb199235776af2f2a8ebf342351c78f"
+  ],
+  "c28:q:0": [
+   "28415212a39e700d7078a43c8fce78c6"
+  ],
+  "c28:a:0": [
+   "f3b9cad8db64bad471e2f738d73cd3cb"
+  ],
+  "c28:ex:0": [
+   "d76830f25f8364fe120c33102512da2f"
+  ],
+  "c28:explain:0": [
+   "fbc1e3c3ab14d891ede531e7d28d6368"
+  ],
+  "c29:q:0": [
+   "0f2e26caf0f6652d10601fee299b7551"
+  ],
+  "c29:a:0": [
+   "f351756b6f37a05953f0a66afdc95650"
+  ],
+  "c29:explain:0": [
+   "80b2177b3183dfcab39c069d4a76beab"
+  ],
+  "c30:q:0": [
+   "7ecd9f62afb39a40290463066f663d58"
+  ],
+  "c30:a:0": [
+   "55bf654b2904a4057e24c1a11057a36a"
+  ],
+  "c30:ex:0": [
+   "0943cab625db39185ea517b8b80bfc98"
+  ],
+  "c30:explain:0": [
+   "edbe63c822eb1c30ccb3e968876bc7f6"
+  ],
+  "c31:q:0": [
+   "265316d9160ec3c0bf16617013809637"
+  ],
+  "c31:a:0": [
+   "10ae11ab855d5d8efb561a7daf55d84a"
+  ],
+  "c31:ex:0": [
+   "7e34556e95149fe6f88815f1bf56c8ba"
+  ],
+  "c31:explain:0": [
+   "5f3c5117fbf8757bb60851fda86eef7c"
+  ],
+  "c32:q:0": [
+   "9b7ed916c4bb466a417bc76b81383501"
+  ],
+  "c32:a:0": [
+   "c70122c8618399cd189bcc51d7e30c27"
+  ],
+  "c32:explain:0": [
+   "4eccd7d5cac8c53b1752cb2f24ea642a"
+  ],
+  "c33:q:0": [
+   "7395e8f106677d81637e5ab647ce0380"
+  ],
+  "c33:a:0": [
+   "0f81a18405eca4441ed3e6c9d98efda9"
+  ],
+  "c33:ex:0": [
+   "424222248f1ee2a0d76387c86c89100a"
+  ],
+  "c33:explain:0": [
+   "5928143f02c91d0189a537241754ab54"
+  ],
+  "c34:q:0": [
+   "36afc180a586cb84c92fda7430a8dabe"
+  ],
+  "c34:a:0": [
+   "27287c00a9bc5e927ebaeb4a3ed3f2a5"
+  ],
+  "c34:ex:0": [
+   "aae61a3564064b25d5e19b833bce7240"
+  ],
+  "c34:explain:0": [
+   "0bf35e0186ad8073c752c9933a9a654e"
+  ],
+  "c35:q:0": [
+   "413a91ca14d39c3d893faa02e3dbbe0c"
+  ],
+  "c35:a:0": [
+   "f91b451f7ef854961868aabb5e03c641"
+  ],
+  "c35:ex:0": [
+   "99737dcfacaa89aa5efce6e4ee8306ce"
+  ],
+  "c35:explain:0": [
+   "5f81df0f71f680aeb7156c85fc7c83e4"
+  ],
+  "c36:q:0": [
+   "75c98fad36374312c62615e23ee48cb7"
+  ],
+  "c36:a:0": [
+   "1a852b7dccb2eb0265cbf8e41c8a229d"
+  ],
+  "c36:ex:0": [
+   "aa865847e513fcb8e4b7f2166bdd6322"
+  ],
+  "c36:explain:0": [
+   "1ab6a01d89a6ab3ad0d00e529489a9f7"
+  ],
+  "c37:q:0": [
+   "733f671aa6eeb1bbebe23ae9eef60d21"
+  ],
+  "c37:a:0": [
+   "716b19f0e330e1d58b59d08d1dbcf45e"
+  ],
+  "c37:explain:0": [
+   "bee6cd749f35b724d9f44f1f17c30ee3"
+  ],
+  "c38:q:0": [
+   "c6f2cd6d0c5a96a26ad695e06da027a0"
+  ],
+  "c38:a:0": [
+   "c1b40d9a16818a3e61d5ec68ee26e1c4"
+  ],
+  "c38:ex:0": [
+   "ee1c372664d6dfff4c9ece91b4390982"
+  ],
+  "c38:explain:0": [
+   "1f8ccf07a33ea4f56c60c799df956d9e"
+  ],
+  "c39:q:0": [
+   "77eadeb3937a7997baeb3e3156a97862"
+  ],
+  "c39:a:0": [
+   "bfa0eb887517d62ba728bc68baa14aaa"
+  ],
+  "c39:explain:0": [
+   "dfe10270d16a593218b6d1503fffc69d"
+  ],
+  "c40:q:0": [
+   "ed032f5c7642c3f9da5b25988d51132f"
+  ],
+  "c40:a:0": [
+   "cee68062ed549c4c151083e968668d8b"
+  ],
+  "c40:explain:0": [
+   "ec2273ac1a0bda7deeb4cf22730b9e90"
+  ],
+  "c41:q:0": [
+   "15462f3bad098ae243d56f4b90d49609"
+  ],
+  "c41:a:0": [
+   "dc5ef329c083a4afb8a030af8f06f98d"
+  ],
+  "c41:ex:0": [
+   "86f72d83c2beaa53449c82f204383a3a"
+  ],
+  "c41:explain:0": [
+   "9d9ea75356116b2e9fe4a39bed087c19"
+  ],
+  "c42:q:0": [
+   "d3a2bb697b226d5ccb703dab9485ea26"
+  ],
+  "c42:a:0": [
+   "e85026a52cc4f869941ffc0ebcf6bc6c"
+  ],
+  "c42:ex:0": [
+   "3aab070cfe046239d46f8f89f7f88e68"
+  ],
+  "c42:explain:0": [
+   "5477e55b46718ea060304348c560ecfd"
+  ],
+  "c43:q:0": [
+   "3257fde5ffc53d778411a72c867b375b"
+  ],
+  "c43:a:0": [
+   "f45c9d5fd12580dd8311f0b27a6931cf"
+  ],
+  "c43:ex:0": [
+   "4947f4e0c9d27d4f8a652478201630bf"
+  ],
+  "c43:explain:0": [
+   "937849be46eb5bedeaa9ad562521e324"
+  ],
+  "c44:q:0": [
+   "315bae68af0fdb478c16f615ea1daf94"
+  ],
+  "c44:a:0": [
+   "e8498cc7c9317c9338101010ec3c989a"
+  ],
+  "c44:ex:0": [
+   "16193d3377c5add8c5f7c70e21a68bc8"
+  ],
+  "c44:explain:0": [
+   "8b2e1556b6d12590be7e0617449a36e2"
+  ],
+  "c44:explain:1": [
+   "a69c61d08bf2ef7681c6fb54fb341284"
+  ],
+  "c45:q:0": [
+   "ddebea566a18d8c3da85c4bd4c058e81"
+  ],
+  "c45:a:0": [
+   "691acc9690b2b81cbd66e728840ed2b2"
+  ],
+  "c45:explain:0": [
+   "3d73546e2924477ba39eecb7f5d8c847"
+  ],
+  "c46:q:0": [
+   "5430cab2fa2bd461d778ba13fbade463"
+  ],
+  "c46:a:0": [
+   "8d44eed7600d7fba7d9e05b3a550a2be"
+  ],
+  "c46:explain:0": [
+   "e6db9d84dc5483947b784dd9a5171c68"
+  ],
+  "c47:q:0": [
+   "8a77b5ee6c1fa95c1da70bdfad241031"
+  ],
+  "c47:a:0": [
+   "8202baec49a8290d8cc69663bfee964c"
+  ],
+  "c47:explain:0": [
+   "38a6e264e446811191acdb0cccc368e2"
+  ],
+  "c48:q:0": [
+   "a39b1ebf571838f58659bbcc09d7d3e2"
+  ],
+  "c48:a:0": [
+   "ffcb3b751849b9a5e6965d081b5a093f"
+  ],
+  "c49:q:0": [
+   "5171bdb8bfecf477d39628b7296d7b3e"
+  ],
+  "c49:a:0": [
+   "636c9a9d65fdd6a216523d85a48f018f"
+  ],
+  "c49:explain:0": [
+   "7eee268e21dcf50cbdec6944e552a900"
+  ],
+  "c50:q:0": [
+   "adf613276f1526b88cf1111e9ce5dc63"
+  ],
+  "c50:a:0": [
+   "b3dcc4fc2d7d7f50c52b1054a4d9ca27"
+  ],
+  "c50:explain:0": [
+   "e2ae63cd1bfa27b9d137a110ba7904f8"
+  ],
+  "c51:q:0": [
+   "aaed42eaf6f38b280ac8bdeabd49fccb"
+  ],
+  "c51:a:0": [
+   "7ffb78ab4c6bde8169a8991cbc74add3"
+  ],
+  "c52:q:0": [
+   "b22c4ef8ce91b9fd58ee0ea3cba61825"
+  ],
+  "c52:a:0": [
+   "8da2acc2c1137a4cc336ec89097a6e12"
+  ],
+  "c53:q:0": [
+   "b3be6f4246a56d60feea2744bc0ec708"
+  ],
+  "c53:a:0": [
+   "43ff619967c62f293300c71adf589bb3"
+  ],
+  "c54:q:0": [
+   "151f85ecee5e63393ee9e3cc55f1e868"
+  ],
+  "c54:a:0": [
+   "6160a078fd0fbeef18df662524445c41"
+  ],
+  "c55:q:0": [
+   "4dac10a265187e04ec8d830a15391aad"
+  ],
+  "c55:a:0": [
+   "8f358ac626d0b9d72f57e5828c61c6ae"
+  ],
+  "c56:q:0": [
+   "959a84ddb68d45a24240196dcd2eb6f1"
+  ],
+  "c56:a:0": [
+   "d88d30420388108fb9518472f7aa8456"
+  ],
+  "c56:explain:0": [
+   "a7fb9d73ee83aa9813cfa6f35494d69d"
+  ],
+  "c57:q:0": [
+   "d2973e487661d1172da374c014e15f23"
+  ],
+  "c57:a:0": [
+   "043c69bc1e7ef182b164acd52c0a7777"
+  ],
+  "c58:q:0": [
+   "6e063b20dbb643679d7d67e41a7f29b3"
+  ],
+  "c58:a:0": [
+   "53aacb73cc768a51ca5eaf31ce258141"
+  ],
+  "c59:q:0": [
+   "6165644e59db0b7772cb6c293cae60a5"
+  ],
+  "c59:a:0": [
+   "488c83875ed9710f6fbee79b59bede7a"
+  ],
+  "phrase:en:done": [
+   "8cf95fe1f9858fe5976cb2dc37ec5f99"
+  ],
+  "phrase:en:undone": [
+   "3393aac4e129c76964a79003c1884822"
+  ],
+  "phrase:en:nothing": [
+   "e136fa51d3a35dd87031f57870974c67"
+  ],
+  "phrase:en:skipped": [
+   "9c30d8601b3b2200408db0ce1a530a8a"
+  ],
+  "phrase:en:stale": [
+   "3dfea9f8067074f77bb93d37d1fb6dec"
+  ],
+  "phrase:en:noexample": [
+   "aacd28cc423b316029560aa6f0fdeadf"
+  ],
+  "phrase:en:paused": [
+   "30d7cbf0ced3f689427f469ea447c94d"
+  ],
+  "phrase:en:goal": [
+   "178a97667f05e3cecabe5d1527c375da"
+  ],
+  "phrase:en:stopped": [
+   "deb614ca0902965f62296c20bac46bfd"
+  ],
+  "phrase:en:ready": [
+   "fc65c24d7df6594aee86387584c04052"
+  ],
+  "phrase:en:help": [
+   "ef74754a6a24cc01f8f01836f8e91396"
+  ],
+  "title:en:Spanish": [
+   "a932e040c8b6d2e4ac7c21a3a55e680b"
+  ],
+  "title:en:Basics": [
+   "b5fae9f96d1c669b53c03ad501510387"
+  ],
+  "title:en:Greetings": [
+   "e9ac1f4a778ddf4ca04f92f29f02d338"
+  ],
+  "title:en:Around the house": [
+   "464477324a30ba3bf6412369acbdcf3b"
+  ],
+  "title:en:Food and drink": [
+   "3183f9ec6f8fda196cd31ebe7eb2e24f"
+  ],
+  "title:en:Cockney rhyming slang": [
+   "26205344278f1103ec8dd5289b197cdd"
+  ],
+  "title:en:Classics": [
+   "8a7fef519675c43089d4edba8fae5ca0"
+  ],
+  "title:en:Everyday": [
+   "e33e8cd2552aa572eac2279c4bef4d61"
+  ],
+  "title:en:Why GobSmart is smart": [
+   "291da33752c29d14d76b4f76d985bb14"
+  ],
+  "title:en:About": [
+   "036df5f5dfd36b318007ba0f69c46f3c"
+  ],
+  "phrase:de:done": [
+   "5304f9be5dc0c88cd49c54d79f3ce8cf"
+  ],
+  "phrase:de:undone": [
+   "7f4d71ab81e72a9ab949c9643dab2026"
+  ],
+  "phrase:de:nothing": [
+   "3136728df06e6d249c4bcde78fcb0fe3"
+  ],
+  "phrase:de:skipped": [
+   "ad96911ea7a22bdbf3fed3b9f20ff7d7"
+  ],
+  "phrase:de:stale": [
+   "0d9c49850cdeb505f4522f38901cc118"
+  ],
+  "phrase:de:noexample": [
+   "c97ad74a0ea1d8a9fb8da194a43cf9c2"
+  ],
+  "phrase:de:paused": [
+   "d3ceba9df8e8dc0444aec576758bccce"
+  ],
+  "phrase:de:goal": [
+   "d954e57f1f5968c9c84fd5bd8a1e4757"
+  ],
+  "phrase:de:stopped": [
+   "7b1ae2ad9ed272af6b43f3bcb76b2192"
+  ],
+  "phrase:de:ready": [
+   "4d81ce44f6f7eb08c919fc84cfec7d0f"
+  ],
+  "phrase:de:help": [
+   "20f232a0520db998258c1d3906cc832b"
+  ],
+  "title:de:Spanish": [
+   "22e729f777107e287e3335109e8f66b5"
+  ],
+  "title:de:Basics": [
+   "1a425462ee3dfa56a1f81eab0a859a4e"
+  ],
+  "title:de:Greetings": [
+   "39476ca72522b2303e918ce6950d40fa"
+  ],
+  "title:de:Around the house": [
+   "e558adbce484958a6f8b0c9e7fd19def"
+  ],
+  "title:de:Food and drink": [
+   "2e33212ea9bb073a376121bb94e34ad4"
+  ],
+  "title:de:Cockney rhyming slang": [
+   "8c096fab5070f36a8a744db43b7f71fc"
+  ],
+  "title:de:Classics": [
+   "50d74495b698cb498096bc787c1ffd18"
+  ],
+  "title:de:Everyday": [
+   "aad59a8d8c74a5d9b96dbf51b37b16aa"
+  ],
+  "title:de:Why GobSmart is smart": [
+   "01c08660c527bd3004d1e628a4e7db14"
+  ],
+  "title:de:About": [
+   "5e16dcda5284244a5d3898c62fd5358d"
+  ],
+  "sample:de": [
+   "72755f9dd3c3f21de6818076edd2c396"
+  ],
+  "sample:es": [
+   "837b05e4592683c074c81189d35128e7"
+  ],
+  "sample:en": [
+   "d09551279871ba0877aff2845563dd24"
+  ]
+ },
+ "text": {
+  "218b637bcbd9ed4eff83777b3737416c": "hola",
+  "11d6db0ffa60ede36a6c1a114ece7208": "hello",
+  "65e3a26e8cb0424453f33d3afc576d0d": "buenos días",
+  "55ee353db4b34bf4bbde3b7527fe2f3b": "good morning",
+  "26cc3d1f32570791e4ec1f706e48ecba": "Buenos días is used until around lunchtime. In the afternoon you switch to buenas tardes, and after dark to buenas noches.",
+  "a36fa7519b6ff62f35160e4583f18681": "thank you",
+  "baf4b24d2754743077c1a861ccabfaa5": "gracias",
+  "209c40a6af4b27d1d4c5bdc55b7cf340": "Add muchas for emphasis: muchas gracias is thank you very much.",
+  "bafb4dfbb826bc12aaebf7031c3de59e": "por favor",
+  "a393cb03e40915e753e5783152cb730d": "please",
+  "ee530ff840591a8292d79d381e3d2e13": "goodbye",
+  "a624567c2a8cf56f5da9d21489ad9875": "adiós",
+  "8ba07f0685b7bbe3668ba8200c799fd2": "de nada",
+  "cc03bc479e39a04b8a31a4fd500c9176": "you're welcome",
+  "b57e7f071c0a093553429a387945ee02": "De nada is literally of nothing, which is the same idea as English it's nothing.",
+  "71bfad894d3911708dc00ab816bb6566": "lo siento",
+  "766116697ad2aa94f5bdf4ed310278b7": "I'm sorry",
+  "87cc566ac2026d54995fd364085e1e18": "good night",
+  "b55dd10cefcbd7125b20b9e0e836406a": "buenas noches",
+  "901f40a273d88daa96846797f6a8cf19": "la casa",
+  "025169ddfdb24f16086cc902ee843847": "the house",
+  "dbd20845b8468a413da66faa901480d7": "la cocina",
+  "368d7c4e8f0ff4c0f85d6a63465b9f0e": "the kitchen",
+  "a571cdea9f7c99d66203a01a2495aff9": "La cocina is the kitchen, and also the word for cooking or cuisine. Cocinar is the verb, to cook.",
+  "e89d06895ea591560e135101940c6704": "the window",
+  "3b3820279ddc9b535a551c20eb6536d0": "la ventana",
+  "7e350369e2b0660d2d2bc87d576f3481": "la puerta",
+  "8ec74d7163891a7a70c1e377f4743389": "the door",
+  "c8d2348494473d0a7da2475ed71672cc": "the stairs",
+  "c38206b83a949d5b030957643e02a45f": "la escalera",
+  "c508d19093daa213eb4fee744c686c70": "la lavadora",
+  "ef49451bf0bf7459e681b01f0dbf6f9f": "the washing machine",
+  "2e500d23e99639bf536e198ac4203803": "Lavadora comes from lavar, to wash. The dishwasher is the lavavajillas, which is lavar plus vajillas, the dishes.",
+  "c7c5c32aa6362563e2337fcb2973bb77": "el fregadero",
+  "c21183fb3bc52226e205c22beb494b0b": "the sink",
+  "2ffe23db2eb55e47c33f52c2d897b158": "the table",
+  "29e03dfacbc445421e570913778acf85": "la mesa",
+  "99b03fe4586a04e888062215b4b3efda": "el pan",
+  "e21a36528a4760db31f46e22bea8f562": "bread",
+  "8a278a33cd30afa85abdad708787e6b5": "el agua",
+  "367e78f2051719dc485dab948e483cba": "water",
+  "0f85eb1a35599d83fd7ec5c7a71705f5": "Agua is a feminine word, even though it takes el. Before a stressed a, the singular noun takes el: el agua fría, but las aguas frías in the plural.",
+  "0440879f8b05d19219e14c0fa370c6fc": "milk",
+  "906604b4a3f7b55ad26e9d146367600e": "la leche",
+  "0a2884a0e793374c77d6e8c03c986074": "el queso",
+  "ea9fd395fdd5a8e8589b5e4a821ecdc1": "cheese",
+  "49e31f4df93366793bfe2587276b9a5a": "la manzana",
+  "9a9e2739a9da597d112463adf70f05cb": "the apple",
+  "94f55a715aa78f5652d7816070a5c36f": "the pear",
+  "1bade68c9a9dc6dc44ba0ac2533f3d63": "la pera",
+  "148fcbf3bda6eebf90922a921ca7bfa1": "el té",
+  "de46b499c0cbce3a7c7e4ab010cf1472": "tea",
+  "9395c202710dabb742776117022834b9": "the egg",
+  "0e2eb876f1ff6b613962e79c62f02637": "el huevo",
+  "f5878cc33ccb472a0316d903c2ad0e6c": "Apples and pears",
+  "d68d43b84f345590794e03d08569effc": "Stairs",
+  "0a5fae47ca4986588c41c45093ab9a89": "Up the apples and pears to bed.",
+  "9aeb8997c5b737a7e16d304e14a2ee2d": "Pears rhymes with stairs. Cockney is the speech of London's East End, traditionally of people born within the sound of the Bow Bells.",
+  "2fb199235776af2f2a8ebf342351c78f": "Rhyming slang swaps a word for a phrase that rhymes with it, and then usually drops the rhyming word. That is why Cockney speakers say a butcher's, not a butcher's hook.",
+  "db472f749e5efbac024ba93871aa585a": "Dog and bone",
+  "44246edeca0fe07888cbc8e48d6f518c": "Phone",
+  "cd99adf8a86b61b7b855240c2b19cf9b": "Give us a ring on the dog.",
+  "686178bca3d6ee1ec872e4453079a8b4": "Bone rhymes with phone. Most people just say the dog: pass me the dog, I'll ring her.",
+  "0aa8f973667a648a7956b704fed2b4a6": "Trouble and strife",
+  "744245ccea103750ee55d9ecebcbc906": "Wife",
+  "0cc1343ad5d34912c8470b5fdc2bc061": "Strife rhymes with wife. It is probably the best known of them all.",
+  "98f6cb90ed0b04b182b843b364994daa": "Loaf of bread",
+  "ec65bd93b301b587f0b132981b2f7bcf": "Head",
+  "2d1854e963a21e14eda862f6a2038e2d": "Use your loaf, mate.",
+  "1e2b66a0f9d974f26278fdc48d56a4a6": "Bread rhymes with head. The of bread is dropped, which leaves just loaf, as in use your loaf. That is also where GobSmart's slogan comes from.",
+  "28415212a39e700d7078a43c8fce78c6": "Butcher's hook",
+  "f3b9cad8db64bad471e2f738d73cd3cb": "A look",
+  "d76830f25f8364fe120c33102512da2f": "Have a butcher's at this.",
+  "fbc1e3c3ab14d891ede531e7d28d6368": "Hook rhymes with look. Dropped down, it is have a butcher's, which sounds nothing like a look until you know the trick.",
+  "0f2e26caf0f6652d10601fee299b7551": "Plates of meat",
+  "f351756b6f37a05953f0a66afdc95650": "Feet",
+  "80b2177b3183dfcab39c069d4a76beab": "Meat rhymes with feet. Usually it is shortened to plates, as in my plates are killing me.",
+  "7ecd9f62afb39a40290463066f663d58": "Barnet Fair",
+  "55bf654b2904a4057e24c1a11057a36a": "Hair",
+  "0943cab625db39185ea517b8b80bfc98": "Mind my barnet, I just had it cut.",
+  "edbe63c822eb1c30ccb3e968876bc7f6": "Barnet Fair was a long running fair in Barnet, north London. Barnet is short for it, and it rhymes with hair.",
+  "265316d9160ec3c0bf16617013809637": "Adam and Eve",
+  "10ae11ab855d5d8efb561a7daf55d84a": "Believe",
+  "7e34556e95149fe6f88815f1bf56c8ba": "Would you Adam and Eve it?",
+  "5f3c5117fbf8757bb60851fda86eef7c": "Eve rhymes with believe. Would you Adam and Eve it is the classic way to say can you believe it.",
+  "9b7ed916c4bb466a417bc76b81383501": "Brown bread",
+  "c70122c8618399cd189bcc51d7e30c27": "Dead",
+  "4eccd7d5cac8c53b1752cb2f24ea642a": "Bread rhymes with dead. People say he is brown bread, and the rhyme does the work of softening it.",
+  "7395e8f106677d81637e5ab647ce0380": "China plate",
+  "0f81a18405eca4441ed3e6c9d98efda9": "Mate",
+  "424222248f1ee2a0d76387c86c89100a": "Alright, me old china?",
+  "5928143f02c91d0189a537241754ab54": "China plate rhymes with mate, and the plate is dropped. So my old china means my old mate.",
+  "36afc180a586cb84c92fda7430a8dabe": "Rosie Lee",
+  "27287c00a9bc5e927ebaeb4a3ed3f2a5": "Tea",
+  "aae61a3564064b25d5e19b833bce7240": "Put the kettle on for a cup of Rosie.",
+  "0bf35e0186ad8073c752c9933a9a654e": "Lee rhymes with tea. Rosie Lee is a name, which makes it easy to remember and fun to say in full.",
+  "413a91ca14d39c3d893faa02e3dbbe0c": "Cream crackered",
+  "f91b451f7ef854961868aabb5e03c641": "Knackered",
+  "99737dcfacaa89aa5efce6e4ee8306ce": "I'm cream crackered after that.",
+  "5f81df0f71f680aeb7156c85fc7c83e4": "Knackered means worn out. Cream crackered is a cream cracker biscuit, which sounds like it.",
+  "75c98fad36374312c62615e23ee48cb7": "Pork pies",
+  "1a852b7dccb2eb0265cbf8e41c8a229d": "Lies",
+  "aa865847e513fcb8e4b7f2166bdd6322": "Stop telling porkies.",
+  "1ab6a01d89a6ab3ad0d00e529489a9f7": "Pork pies rhymes with lies. Porkies is the shortened form, usually plural.",
+  "733f671aa6eeb1bbebe23ae9eef60d21": "Whistle and flute",
+  "716b19f0e330e1d58b59d08d1dbcf45e": "Suit",
+  "bee6cd749f35b724d9f44f1f17c30ee3": "Flute rhymes with suit. Dropped down to a whistle, it is what a Londoner calls their best suit.",
+  "c6f2cd6d0c5a96a26ad695e06da027a0": "Ruby Murray",
+  "c1b40d9a16818a3e61d5ec68ee26e1c4": "Curry",
+  "ee1c372664d6dfff4c9ece91b4390982": "Fancy a Ruby tonight?",
+  "1f8ccf07a33ea4f56c60c799df956d9e": "Ruby Murray was a popular singer in the nineteen fifties. Her name rhymes with curry, and it stuck.",
+  "77eadeb3937a7997baeb3e3156a97862": "Boat race",
+  "bfa0eb887517d62ba728bc68baa14aaa": "Face",
+  "dfe10270d16a593218b6d1503fffc69d": "The Boat Race is the famous rowing race between Oxford and Cambridge on the Thames. Race rhymes with face.",
+  "ed032f5c7642c3f9da5b25988d51132f": "Mince pies",
+  "cee68062ed549c4c151083e968668d8b": "Eyes",
+  "ec2273ac1a0bda7deeb4cf22730b9e90": "Pies rhymes with eyes. Mince pies are a Christmas treat in Britain, and in slang they are your eyes.",
+  "15462f3bad098ae243d56f4b90d49609": "Hampstead Heath",
+  "dc5ef329c083a4afb8a030af8f06f98d": "Teeth",
+  "86f72d83c2beaa53449c82f204383a3a": "Brush your Hampsteads.",
+  "9d9ea75356116b2e9fe4a39bed087c19": "Hampstead Heath is a large park in north London. Heath rhymes with teeth, and Hampsteads is the short form.",
+  "d3a2bb697b226d5ccb703dab9485ea26": "Jam jar",
+  "e85026a52cc4f869941ffc0ebcf6bc6c": "Car",
+  "3aab070cfe046239d46f8f89f7f88e68": "Park the jam jar round the corner.",
+  "5477e55b46718ea060304348c560ecfd": "Jar rhymes with car. You can say it in full, as in park the jam jar round the corner.",
+  "3257fde5ffc53d778411a72c867b375b": "Tea leaf",
+  "f45c9d5fd12580dd8311f0b27a6931cf": "Thief",
+  "4947f4e0c9d27d4f8a652478201630bf": "Watch out, there's a tea leaf about.",
+  "937849be46eb5bedeaa9ad562521e324": "Leaf rhymes with thief. A tea leaf is simply a thief, with no tea involved.",
+  "315bae68af0fdb478c16f615ea1daf94": "Scooby Doo",
+  "e8498cc7c9317c9338101010ec3c989a": "Clue",
+  "16193d3377c5add8c5f7c70e21a68bc8": "I haven't got a Scooby.",
+  "8b2e1556b6d12590be7e0617449a36e2": "Scooby Doo is the cartoon dog, and it rhymes with clue. I haven't got a Scooby means I have no idea.",
+  "a69c61d08bf2ef7681c6fb54fb341284": "Newer slang like this shows the habit is still alive. People keep making up new ones, often from famous names.",
+  "ddebea566a18d8c3da85c4bd4c058e81": "Your hands are in the washing up. How do you rate a card?",
+  "691acc9690b2b81cbd66e728840ed2b2": "You say: Command, good. Or again, hard, or easy. Nothing to tap.",
+  "3d73546e2924477ba39eecb7f5d8c847": "GobSmart listens for the word command first, then one of its few commands. Anything said before the word command is ignored, so you can talk to someone and carry on.",
+  "5430cab2fa2bd461d778ba13fbade463": "Where do your reviews end up?",
+  "8d44eed7600d7fba7d9e05b3a550a2be": "In your real Anki account. GobSmart syncs with AnkiWeb.",
+  "e6db9d84dc5483947b784dd9a5171c68": "A review by voice is written to your collection like any other. Your streak, your intervals and your heatmap in Anki stay right.",
+  "8a77b5ee6c1fa95c1da70bdfad241031": "What does local mean in GobSmart?",
+  "8202baec49a8290d8cc69663bfee964c": "The AI models can run on your own machine: speech, rewriting and explanations.",
+  "38a6e264e446811191acdb0cccc368e2": "Local only describes the models. Your cards are not a detached copy: the collection syncs with AnkiWeb as usual.",
+  "a39b1ebf571838f58659bbcc09d7d3e2": "Which cards does it skip?",
+  "ffcb3b751849b9a5e6965d081b5a093f": "Cards that need a picture. In language decks it reads the words, not the example sentences.",
+  "5171bdb8bfecf477d39628b7296d7b3e": "Which languages does it speak?",
+  "636c9a9d65fdd6a216523d85a48f018f": "English and German on the screen, in spoken phrases and in voice commands. Cards can be German, English or Spanish.",
+  "7eee268e21dcf50cbdec6944e552a900": "The language of each deck is detected from a sample of its cards. You only set it by hand to correct a mistake.",
+  "adf613276f1526b88cf1111e9ce5dc63": "Einstein's most famous formula?",
+  "b3dcc4fc2d7d7f50c52b1054a4d9ca27": "E equals m c squared.",
+  "e2ae63cd1bfa27b9d137a110ba7904f8": "On the screen a formula is typeset. Out loud it is turned into words, so you hear E equals m c squared and not a string of symbols.",
+  "aaed42eaf6f38b280ac8bdeabd49fccb": "What do you say to hear more about a card?",
+  "7ffb78ab4c6bde8169a8991cbc74add3": "Command, explain more. A language model writes an explanation, and every one is kept.",
+  "b22c4ef8ce91b9fd58ee0ea3cba61825": "Why is it called GobSmart?",
+  "8da2acc2c1137a4cc336ec89097a6e12": "A gob is a mouth, and you use it to study. Use your loaf, mate.",
+  "b3be6f4246a56d60feea2744bc0ec708": "What keeps you coming back?",
+  "43ff619967c62f293300c71adf589bb3": "A daily goal, a streak and a review heatmap.",
+  "151f85ecee5e63393ee9e3cc55f1e868": "Who can run it?",
+  "6160a078fd0fbeef18df662524445c41": "Anyone. It starts from docker compose and the licence is AGPL.",
+  "4dac10a265187e04ec8d830a15391aad": "Who made GobSmart?",
+  "8f358ac626d0b9d72f57e5828c61c6ae": "Not a Scooby, on GitHub.",
+  "959a84ddb68d45a24240196dcd2eb6f1": "What is this page?",
+  "d88d30420388108fb9518472f7aa8456": "A pretend GobSmart. The cards are made up, nothing is saved, and the voices were recorded in advance.",
+  "a7fb9d73ee83aa9813cfa6f35494d69d": "The audio was made on a laptop by the same local voices the app uses. Your clicks stand in for the voice commands that the real app listens for.",
+  "d2973e487661d1172da374c014e15f23": "Whose voices are these?",
+  "043c69bc1e7ef182b164acd52c0a7777": "Pocket TTS from Kyutai, under a Creative Commons licence, running on a laptop.",
+  "6e063b20dbb643679d7d67e41a7f29b3": "Where is the code?",
+  "53aacb73cc768a51ca5eaf31ce258141": "On GitHub, in the HandsOff Anki repository.",
+  "6165644e59db0b7772cb6c293cae60a5": "How do you try the real thing?",
+  "488c83875ed9710f6fbee79b59bede7a": "Copy the example settings file, then run docker compose up.",
+  "8cf95fe1f9858fe5976cb2dc37ec5f99": "No more cards due.",
+  "3393aac4e129c76964a79003c1884822": "Undone.",
+  "e136fa51d3a35dd87031f57870974c67": "Nothing to undo.",
+  "9c30d8601b3b2200408db0ce1a530a8a": "Skipped.",
+  "3dfea9f8067074f77bb93d37d1fb6dec": "That card was already rated.",
+  "aacd28cc423b316029560aa6f0fdeadf": "No example.",
+  "30d7cbf0ced3f689427f469ea447c94d": "Paused.",
+  "178a97667f05e3cecabe5d1527c375da": "Daily goal reached.",
+  "deb614ca0902965f62296c20bac46bfd": "Session ended.",
+  "fc65c24d7df6594aee86387584c04052": "Voice commands ready.",
+  "ef74754a6a24cc01f8f01836f8e91396": "Say command first, then one of these. Show reveals the answer. Rate with again, hard, good or easy. Repeat reads the card once more. Also: example, explain more, undo, skip, pause, continue, stop, dark, light and help.",
+  "a932e040c8b6d2e4ac7c21a3a55e680b": "Deck: Spanish.",
+  "b5fae9f96d1c669b53c03ad501510387": "Deck: Basics.",
+  "e9ac1f4a778ddf4ca04f92f29f02d338": "Deck: Greetings.",
+  "464477324a30ba3bf6412369acbdcf3b": "Deck: Around the house.",
+  "3183f9ec6f8fda196cd31ebe7eb2e24f": "Deck: Food and drink.",
+  "26205344278f1103ec8dd5289b197cdd": "Deck: Cockney rhyming slang.",
+  "8a7fef519675c43089d4edba8fae5ca0": "Deck: Classics.",
+  "e33e8cd2552aa572eac2279c4bef4d61": "Deck: Everyday.",
+  "291da33752c29d14d76b4f76d985bb14": "Deck: Why GobSmart is smart.",
+  "036df5f5dfd36b318007ba0f69c46f3c": "Deck: About.",
+  "5304f9be5dc0c88cd49c54d79f3ce8cf": "Keine Karte mehr fällig.",
+  "7f4d71ab81e72a9ab949c9643dab2026": "Zurückgenommen.",
+  "3136728df06e6d249c4bcde78fcb0fe3": "Nichts zum Zurücknehmen.",
+  "ad96911ea7a22bdbf3fed3b9f20ff7d7": "Übersprungen.",
+  "0d9c49850cdeb505f4522f38901cc118": "Die Karte war schon bewertet.",
+  "c97ad74a0ea1d8a9fb8da194a43cf9c2": "Kein Beispiel.",
+  "d3ceba9df8e8dc0444aec576758bccce": "Pause.",
+  "d954e57f1f5968c9c84fd5bd8a1e4757": "Tagesziel erreicht.",
+  "7b1ae2ad9ed272af6b43f3bcb76b2192": "Sitzung beendet.",
+  "4d81ce44f6f7eb08c919fc84cfec7d0f": "Sprachbefehle bereit.",
+  "20f232a0520db998258c1d3906cc832b": "Sag zuerst Befehl, dann eines davon. Aufdecken zeigt die Antwort. Bewerten mit: nochmal, schwer, gut oder leicht. Wiederholen liest die Karte noch einmal vor. Außerdem: Beispiel, erklär mir mehr, zurück, überspringen, pause, weiter, stopp, dunkel, hell und Hilfe.",
+  "22e729f777107e287e3335109e8f66b5": "Stapel: Spanish.",
+  "1a425462ee3dfa56a1f81eab0a859a4e": "Stapel: Basics.",
+  "39476ca72522b2303e918ce6950d40fa": "Stapel: Greetings.",
+  "e558adbce484958a6f8b0c9e7fd19def": "Stapel: Around the house.",
+  "2e33212ea9bb073a376121bb94e34ad4": "Stapel: Food and drink.",
+  "8c096fab5070f36a8a744db43b7f71fc": "Stapel: Cockney rhyming slang.",
+  "50d74495b698cb498096bc787c1ffd18": "Stapel: Classics.",
+  "aad59a8d8c74a5d9b96dbf51b37b16aa": "Stapel: Everyday.",
+  "01c08660c527bd3004d1e628a4e7db14": "Stapel: Why GobSmart is smart.",
+  "5e16dcda5284244a5d3898c62fd5358d": "Stapel: About.",
+  "72755f9dd3c3f21de6818076edd2c396": "Die minimale alveoläre Konzentration ist die Konzentration, bei der die Hälfte der Patienten nicht mehr auf einen Schmerzreiz reagiert.",
+  "837b05e4592683c074c81189d35128e7": "la biblioteca, el ayuntamiento, la ambición",
+  "d09551279871ba0877aff2845563dd24": "A firewall filters network traffic between a trusted and an untrusted network."
+ }
+}

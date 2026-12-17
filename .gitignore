@@ -17,3 +17,7 @@ node_modules/
 
 # downloaded shared decks: personal use only, never commit or publish
 test_decks/
+
+# demo build output and the downloaded speech recogniser
+_site/
+demo/cache/
