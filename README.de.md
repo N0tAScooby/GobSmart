@@ -1,0 +1,262 @@
+<h1 align="center"><img src="docs/logo.svg" alt="GobSmart" height="90"><br><img src="docs/slogan.svg" alt="Use your Loaf Mate" height="34"></h1>
+
+<p align="center"><a href="README.md">English</a> · Deutsch</p>
+
+**Anki-Karten komplett per Sprache wiederholen, auf Hardware, die dir gehört.**
+
+Die Karten werden vorgelesen, du antwortest im Kopf, sagst „Befehl aufdecken“
+und bewertest per Stimme. Die Wiederholungen landen
+wieder in deinem Anki-Konto. Wäsche falten, kochen, spazieren gehen.
+
+> [!WARNING]
+> **Nutze es verantwortungsvoll.** Karten zuzuhören, Antworten zu überlegen und
+> Befehle zu sprechen kostet Aufmerksamkeit. Nutze GobSmart nur in Situationen,
+> in denen es in Ordnung ist, davon abgelenkt zu sein: wo ein Moment
+> Unaufmerksamkeit weder dir noch anderen schaden kann. Wenn etwas deine
+> Aufmerksamkeit braucht, sag „Befehl pause“ oder schalte
+> es aus. Du bist selbst dafür verantwortlich, wann und wo du es benutzt. Die
+> Software kommt ohne jede Gewährleistung.
+
+## Die App
+
+Gemacht zum Lesen aus der Ferne und dafür, nichts anfassen zu müssen. Wische
+zwischen drei Bildschirmen, oder nutze am Rechner Pfeile und Tasten.
+
+| Start | Stapel | Fortschritt |
+|---|---|---|
+| <img src="docs/start.png" width="260" alt="Startseite mit Tagesziel, Streak und Heatmap"> | <img src="docs/decks.png" width="260" alt="Verschachtelte Stapel mit Neu-, Lern- und Fällig-Zahlen"> | <img src="docs/progress.png" width="260" alt="Ein Jahr Wiederholungen als Heatmap, Summen, Level und Erfolge"> |
+| Tagesziel, Streak, ein halbes Jahr Wiederholungen und was du zum Start sagst. | Stapel verschachteln sich so tief wie deine, mit Ankis drei Zahlen. | Ein Jahr auf einmal, Summen, Level und Erfolge. |
+
+| Frage | Antwort | Einstellungen |
+|---|---|---|
+| <img src="docs/question.png" width="260" alt="Eine Frage in großer Schrift über der Schaltfläche zum Aufdecken"> | <img src="docs/answer.png" width="260" alt="Die Antwort über vier großen Bewertungsknöpfen"> | <img src="docs/settings.png" width="260" alt="Einstellungen für Sprache, Sync, Kartensprache und Audio"> |
+| Große Schrift und der Stapel, in dem du bist. | Oben, was verstanden wurde, unten vier große Bewertungsknöpfe. | Sync, Sprachen, vorbereitetes Audio und ein Modell für jede Aufgabe. |
+
+Die Screenshots zeigen erfundene Stapel und die englische Oberfläche.
+
+## Lokal zuerst
+
+Jeder KI-Teil kann auf deinem eigenen Rechner laufen. Kein API-Schlüssel, kein
+Abo, keine Token-Kosten.
+
+| Was | Läuft auf deinem Rechner mit | Optionale gehostete Alternative |
+|---|---|---|
+| Deine Befehle verstehen | Vosk, **im Browser** (immer lokal) | keine: deine Stimme wird nie hochgeladen |
+| Karten vorlesen | Kyutai Pocket TTS oder Piper, viele Stimmen | jede OpenAI-kompatible Sprach-API |
+| `z.B.`, `->`, Einheiten und Formeln in sprechbaren Text verwandeln | Ollama | jede OpenAI-kompatible Chat-API |
+| „Erklär mir mehr“ | Ollama | dieselbe |
+| Deine Sammlung | Ankis offizielle Bibliothek in einem Container ohne Oberfläche | AnkiWeb oder dein eigener Sync-Server |
+
+Im rein lokalen Betrieb mit `EXPLAIN_LOCAL=true` gibt es nur zwei Verbindungen:
+den Sync mit deinem Anki-Server und den Download der Modelle beim ersten Bauen
+und Starten.
+
+Lieber eine gehostete Stimme für eine Sprache und eine lokale für eine andere?
+Auf der Einstellungsseite wählst du pro Sprache und Aufgabe, mit einem
+Hörprobe-Knopf neben jeder Stimme.
+
+## Schnellstart
+
+Du brauchst Docker. Sonst wird nichts auf deinem System installiert.
+
+```sh
+git clone <dieses Repository> gobsmart && cd gobsmart
+cp .env.example .env
+```
+
+In `.env` für ein rein lokales Setup einkommentieren und setzen:
+
+```ini
+COMPOSE_PROFILES=local
+EXPLAIN_LOCAL=true
+```
+
+Dann:
+
+```sh
+docker compose up -d --build                  # beim ersten Mal: mehrere GB Downloads
+docker compose exec app cat /data/app_token   # dein Schlüssel zum Anmelden
+```
+
+Öffne <http://localhost:8490>, melde dich mit diesem Schlüssel an, öffne ⚙️,
+melde dich bei AnkiWeb an und drücke **Von AnkiWeb laden**. Stapel wählen und
+losreden.
+
+**Nur ausprobieren?** Lade vor jeder Anmeldung sieben Demokarten mit
+`docker compose run --rm app python -m gobsmart.cli demo`.
+
+**Lieber ein gehostetes Modell?** Lass `COMPOSE_PROFILES` auskommentiert und
+trage einen Schlüssel in `TTS_API_KEY` ein. Die Voreinstellung nutzt OpenRouter;
+der Kartentext wird dann dorthin gesendet.
+
+### Was lokal kostet
+
+Lokal ist kostenlos beim Geld, nicht bei der Hardware. Gemessen auf einem
+Laptop mit 8 Kernen:
+
+- **Platz und Speicher:** mehrere GB an Images und Modellen. Die Pocket-TTS-Kopien
+  brauchten etwa 4,5 GB Arbeitsspeicher, das Sprachmodell mehr, solange es arbeitet.
+- **Sprache:** Pocket TTS erzeugt etwa 1–2 Sekunden Audio pro Sekunde; Piper ist
+  schneller. Erzeuge vorab, dann starten Wiederholungen sofort.
+- **Umschreiben:** 40–50 Sekunden pro Karte mit dem voreingestellten
+  `qwen3.5:4b`, und kleine Modelle machen Fehler. Umschreibungen, die eine Zahl
+  verlieren, werden verworfen; prüfe trotzdem alles, wo es auf den Wortlaut
+  ankommt, oder schalte das Umschreiben aus.
+- **Kleine Server:** ein VPS mit 2 Kernen und 2 GB kann diese Modelle nicht
+  betreiben. Nimm dort gehostete Modelle.
+
+Stecke den Laptop vor langen Läufen an.
+
+## Sprachbefehle
+
+Sag zuerst das Wort davor, dann den Befehl. Antworten, die du laut sagst,
+bewirken nichts.
+
+| Macht | Sag „Befehl …“ |
+|---|---|
+| Antwort aufdecken | aufdecken |
+| Bewerten | nochmal · schwer · gut · leicht |
+| Nochmal hören, Beispiel hören | wiederholen · beispiel |
+| Eine neue Erklärung, bei jeder Anfrage | erklär mir mehr |
+| Rückgängig, Karte dauerhaft überspringen | zurück · überspringen |
+| Pause, weiter, beenden | pause · weiter · stopp |
+| Dunkler Bildschirm an, aus (oder tippen) | dunkel · hell |
+| Zufällige Sitzung aus der Stapelliste | zufällig |
+| Befehle vorlesen lassen | hilfe |
+
+Der Bildschirm zeigt, was verstanden wurde.
+
+Tastatur, wie in Anki am Rechner:
+
+| Taste | Macht |
+|---|---|
+| `←` · `→` | Vorherige · nächste Seite (auch die Pfeile an den Seiten) |
+| `D` · `T` | Stapelliste · Statistik |
+| `S` | Den letzten Stapel lernen |
+| `Y` · `O` | Sync · Einstellungen |
+| `Esc` | Zurück |
+| Leertaste / Enter | Antwort aufdecken, dann „gut“ |
+| `1` – `4` | Nochmal, schwer, gut, leicht |
+| `R` · `E` | Wiederholen · mehr erklären |
+| `Z` oder Strg+Z | Rückgängig |
+| `@` | Karte dauerhaft überspringen (Ankis „Aussetzen“) |
+
+## Funktionen
+
+- **Drei Bildschirme, gewischt:** Start (Streak, Tagesziel von 50,
+  Wiederholungs-Heatmap), Stapel (tief verschachtelte Stapel öffnen sich Ebene
+  für Ebene; zufällige Wiederholung aus jedem Zweig) und Fortschritt (ein Jahr
+  auf einmal, Summen, Level, Erfolge).
+- **Zum Zuhören gemacht:** nennt den Stapelnamen, wenn er wechselt, spielt die
+  Aufnahmen deiner Karten ab und liest in Sprachstapeln nur die Wörter.
+- **Formeln** werden gesetzt angezeigt (LaTeX über KaTeX) und als Wörter vorgelesen.
+- **Überspringt, was man nicht nach Gehör beantworten kann:** Bildverdeckung und
+  Bildfragen bleiben unberührt und bleiben fällig.
+- **Audio vorab erzeugen:** auf der Einstellungsseite mit Fortschrittsbalken oder
+  täglich mit `PREGEN_AT`. Kosten bei gehosteten Diensten werden vorher angezeigt.
+- **Nichts wird doppelt bezahlt oder berechnet:** Audio und Umschreibungen
+  werden pro Stimme und Modell gespeichert, Zurückwechseln geht sofort. Lokales
+  Audio wird als kompaktes MP3 abgelegt.
+- **Dunkler Bildschirm** spart Strom, dazu zufällige Wiederholung über alle Stapel.
+- **Installierbar** aus dem Browser als Web-App. Deutsch und Englisch.
+
+## Sync
+
+Nur der `anki`-Container öffnet deine Sammlung und synchronisiert sie mit Ankis
+eigenem Sync-Code. Dein Passwort wird einmal weitergereicht; gespeichert wird
+nur der Sync-Schlüssel.
+
+- Das erste **Von AnkiWeb laden** ersetzt die vorhandene Sammlung. Davor wird
+  nichts synchronisiert.
+- Danach wird beim Start und Verlassen einer Sitzung und nach einigen Minuten
+  Ruhe synchronisiert, jeweils mit einem Backup davor.
+- Es gibt nie einen vollständigen Upload. Verlangt Anki einen, mach ihn in Anki
+  auf deinem Rechner.
+
+`SYNC_ENDPOINT` zeigt auf deinen eigenen Sync-Server; `SYNC_MEDIA=false` lässt
+Bilder und Aufnahmen weg. Das ist ein unabhängiges Projekt ohne Verbindung zu
+Anki oder AnkiWeb: Lies die Bedingungen von AnkiWeb, bevor du dein Konto
+verbindest.
+
+## Konfiguration
+
+Alles steht in `.env`; `.env.example` erklärt jede Zeile. Nach Änderungen
+`docker compose up -d` erneut ausführen (mit `--build`, wenn sich Code geändert
+hat).
+
+- **Stimmen und Modelle:** `TTS_*`, `LLM_*`, `EXPLAIN_*`. `TTS_<SPRACHE>_BASE_URL`
+  gibt einer Sprache einen eigenen Endpunkt.
+- **Den lokalen Betrieb verlassen:** `COMPOSE_PROFILES` auskommentieren, dann
+  `docker compose --profile local down` und `docker compose up -d`.
+- **Welche Felder gelesen werden:** jeder Notiztyp funktioniert, nach seiner
+  Kartenvorlage. Zum Anpassen (andere Sprache je Feld, Aufnahmen, Beispielsätze)
+  schreib eigene Regeln nach `/data/cards.toml`; `app/cards.toml` zeigt das Format.
+- **Kartensprache** wird pro Stapel und Feld aus einer Stichprobe der Karten
+  erkannt. ⚙️ korrigiert einen Stapel und legt die Sprache fest, die gilt, wenn
+  die Erkennung unsicher ist.
+- **Kommandozeile:** `docker compose exec app python -m gobsmart.cli pregen --dry-run`
+
+Führe niemals `docker compose down -v` aus: Es löscht deine Sammlung, Backups
+und Audio.
+
+## Wenn etwas schiefgeht
+
+`docker compose logs -f app anki` zeigt, was passiert ist und warum:
+Modellfehler mit der Meldung des Anbieters, Sprache, Sync und Bewertungen.
+Kartentext, Sprache und Schlüssel werden nicht protokolliert. `LOG_LEVEL=DEBUG`
+in `.env` zeigt zusätzlich, warum Karten ausgelassen werden.
+
+## So ist es abgesichert
+
+Nur der Webserver ist veröffentlicht, auf `127.0.0.1`, solange du das nicht
+änderst. Die Dienste sprechen über getrennte interne Netze: Die Container für
+Sprache und Sprachmodell haben keinen Internetzugang, nur die App (gehostete
+Modelle) und Anki (Sync) kommen nach draußen. Container laufen schreibgeschützt
+und ohne Capabilities; alle außer denen von Ollama laufen ohne Root. Der
+Anki-Container bekommt keine API-Schlüssel.
+
+Eine Installation von vor dieser Version aktualisieren: dem Webserver einmal
+seine Dateien übergeben, mit
+`docker compose run --rm --no-deps --user root --cap-add CHOWN --cap-add DAC_READ_SEARCH --entrypoint chown web -R 1000:1000 /data /config`.
+
+## Eine Sprache hinzufügen
+
+**Für Karten** (werden vorgelesen, auch innerhalb von Karten einer anderen Sprache):
+
+1. Trage in `app/gobsmart/languages.py` einen Eintrag ein: den Namen, einen
+   Beispielsatz und, damit Zahlen und Zeichen gesprochen werden, wie die
+   Zeichen heißen.
+2. Gehostete Sprache funktioniert sofort; setze `TTS_VOICE_<CODE>`, wenn sie eine
+   eigene Stimme braucht.
+3. Optional lokale Stimmen: in `app/gobsmart/routing.py` auflisten und zu
+   `piper/Dockerfile` oder `pocket/` hinzufügen.
+4. Verweise Stapel oder Felder in `app/cards.toml` darauf.
+
+**Für die Oberfläche** (Bildschirm, gesprochene Meldungen, Sprachbefehle) ist
+mehr zu übersetzen: `app/web/i18n.js`, die Befehlswörter in `app/web/voice.js`,
+ein Vosk-Modell im `Dockerfile`, `PHRASES` und `MESSAGES` in
+`app/gobsmart/main.py` und das Sprachmenü in `app/web/index.html`.
+
+## Stand
+
+Junges Projekt, auf einem Rechner im Einsatz. Sprachbefehle sind mit
+synthetischer Sprache getestet, der Sync gegen Ankis eigenen Sync-Server. Der
+Betrieb auf einem öffentlichen Server und die Nutzung auf Handys sind noch nicht
+getestet. Ein Browser erlaubt das Mikrofon nur auf `localhost` oder über HTTPS.
+
+```sh
+docker compose run --rm --build test
+```
+
+## Lizenz
+
+[AGPL-3.0-or-later](LICENSE). Gebaut auf der `anki`-Bibliothek von Ankitects
+(AGPL), [Vosk](https://alphacephei.com/vosk/) (Apache-2.0),
+[Kyutai Pocket TTS](https://huggingface.co/kyutai/pocket-tts) (Code MIT, Modell
+CC BY 4.0), [Piper](https://github.com/OHF-voice/piper1-gpl) (GPL-3.0, jede
+Stimme unter ihrer eigenen Lizenz), Ollama und [KaTeX](https://katex.org) (MIT).
+Modelle werden beim Bauen oder ersten Start heruntergeladen und nicht in diesem
+Repository mitgeliefert. Die Symbole stammen von [Lucide](https://lucide.dev)
+(ISC); Logoschrift und Streak nutzen
+[Lilita One](https://fonts.google.com/specimen/Lilita+One) (SIL Open Font
+License, `app/web/fonts/OFL.txt`).

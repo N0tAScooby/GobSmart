@@ -1,0 +1,240 @@
+<h1 align="center"><img src="docs/logo.svg" alt="GobSmart" height="90"><br><img src="docs/slogan.svg" alt="Use your Loaf Mate" height="34"></h1>
+
+<p align="center">English · <a href="README.de.md">Deutsch</a></p>
+
+**Review your Anki cards entirely by voice, on hardware you own.**
+
+Cards are read to you, you answer in your head, say "Command show", and rate by voice. Reviews sync back to your Anki account. Fold
+the laundry, cook, go for a walk.
+
+> [!WARNING]
+> **Use this responsibly.** Listening to cards, recalling answers and speaking
+> commands takes attention. Use GobSmart only in situations where being
+> distracted by it is acceptable: where a lapse in attention cannot hurt you or
+> anyone else. If something needs your attention, say "Command pause", or
+> switch it off. You are responsible for when and where you use it,
+> and the software comes without any warranty.
+
+## The app
+
+Made for reading from across the room, and for not having to touch it. Swipe
+between three screens, or use the arrows and keys on a desktop.
+
+| Start | Decks | Progress |
+|---|---|---|
+| <img src="docs/start.png" width="260" alt="Start screen with daily goal, streak and review heatmap"> | <img src="docs/decks.png" width="260" alt="Nested decks with new, learning and due counts"> | <img src="docs/progress.png" width="260" alt="A year of reviews as a heatmap, totals, level and achievements"> |
+| Daily goal, streak, half a year of reviews, and what to say to begin. | Decks nest as deep as yours do, with Anki's three counts. | A year at a time, totals, levels and achievements. |
+
+| Question | Answer | Settings |
+|---|---|---|
+| <img src="docs/question.png" width="260" alt="A question in large type above the show answer button"> | <img src="docs/answer.png" width="260" alt="The answer above four big rating buttons"> | <img src="docs/settings.png" width="260" alt="Settings for language, sync, card language and audio"> |
+| Large type, and the deck you are in. | What was understood at the top, four big rating buttons at the bottom. | Sync, languages, prepared audio and a model for each task. |
+
+The screenshots show made-up decks.
+
+## Local first
+
+Every AI part can run on your own machine. No API key, no subscription, no
+token costs.
+
+| What | Runs on your machine with | Optional hosted alternative |
+|---|---|---|
+| Understanding your commands | Vosk, **inside your browser** (always local) | none: your voice is never uploaded |
+| Reading cards aloud | Kyutai Pocket TTS or Piper, many voices | any OpenAI-compatible speech API |
+| Turning `z.B.`, `->`, units and formulas into speakable text | Ollama | any OpenAI-compatible chat API |
+| "Explain more" | Ollama | the same |
+| Your collection | Anki's official library in a headless container | AnkiWeb or your own sync server |
+
+In fully local mode with `EXPLAIN_LOCAL=true`, the only traffic is syncing with
+your Anki server, plus downloading the models when you first build and start.
+
+Prefer a hosted voice for one language and a local one for another? The settings
+page lets you choose per language and per task, with a sample button next to
+each voice.
+
+## Quick start
+
+You need Docker. Nothing else gets installed on your system.
+
+```sh
+git clone <this repository> gobsmart && cd gobsmart
+cp .env.example .env
+```
+
+In `.env`, for a fully local setup, uncomment and set:
+
+```ini
+COMPOSE_PROFILES=local
+EXPLAIN_LOCAL=true
+```
+
+Then:
+
+```sh
+docker compose up -d --build                  # first time: several GB of downloads
+docker compose exec app cat /data/app_token   # your key for signing in
+```
+
+Open <http://localhost:8490>, sign in with that key, open ⚙️, sign in to AnkiWeb
+and press **Download from AnkiWeb**. Pick a deck and start talking.
+
+**Just trying it out?** Before signing in to anything, load seven demo cards with
+`docker compose run --rm app python -m gobsmart.cli demo`.
+
+**Rather use a hosted model?** Leave `COMPOSE_PROFILES` commented out and put a
+key in `TTS_API_KEY`. The defaults use OpenRouter; card text is then sent to it.
+
+### What local costs you
+
+Local is free in money, not in hardware. Measured on an 8-core laptop:
+
+- **Disk and memory:** several GB of images and models. The Pocket TTS copies
+  used about 4.5 GB of memory, and the language model needs more while it works.
+- **Speech:** Pocket TTS produces about 1–2 seconds of audio per second; Piper
+  is faster. Generate ahead of time and reviews start at once.
+- **Rewriting:** 40–50 seconds per card with the default `qwen3.5:4b`, and small
+  models make mistakes. Rewrites that lose a number are thrown away, but check
+  anything where wording matters, or switch rewriting off.
+- **Small servers:** a 2-core, 2 GB VPS cannot run these models. Use hosted
+  models there.
+
+Plug a laptop in before long generation runs.
+
+## Voice commands
+
+Say the word in front, then the command. Answers you say aloud do nothing.
+
+| Does | Say "Command …" |
+|---|---|
+| Show the answer | show |
+| Rate | again · hard · good · easy |
+| Hear it again, hear the example | repeat · example |
+| A new explanation, every time you ask | explain more |
+| Undo, skip this card for good | undo · skip |
+| Pause, continue, end | pause · continue · stop |
+| Dark screen on, off (or tap) | dark · light |
+| Start a random session from the deck list | random |
+| Have the commands read to you | help |
+
+The screen shows what was understood.
+
+Keyboard, as in desktop Anki:
+
+| Key | Does |
+|---|---|
+| `←` · `→` | Previous · next page (also the arrows at the sides) |
+| `D` · `T` | Deck list · statistics |
+| `S` | Study the last deck |
+| `Y` · `O` | Sync · settings |
+| `Esc` | Back |
+| space / Enter | Show the answer, then "good" |
+| `1` – `4` | Again, hard, good, easy |
+| `R` · `E` | Repeat · explain more |
+| `Z` or Ctrl+Z | Undo |
+| `@` | Skip the card for good (Anki's suspend) |
+
+## Features
+
+- **Three screens, swiped:** start (streak, daily goal of 50, review heatmap),
+  decks (deeply nested decks open level by level; random review from any
+  branch), and progress (a year at a time, totals, levels, badges).
+- **Made for listening:** says the deck name when it changes, plays your cards'
+  own recordings, and reads only the words in language decks.
+- **Formulas** are shown typeset (LaTeX via KaTeX) and read aloud as words.
+- **Skips what you cannot answer by ear:** image occlusion and picture questions
+  are left untouched and stay due.
+- **Prepare audio ahead:** from the settings page, with a progress bar, or daily
+  with `PREGEN_AT`. Hosted costs are shown before anything starts.
+- **Nothing is paid or computed twice:** audio and rewrites are kept per voice
+  and model, so switching back is instant. Local audio is stored as compact MP3.
+- **Dark screen** to save power, and random review across all decks.
+- **Installable** from the browser as a web app. German and English.
+
+## Sync
+
+The `anki` container alone opens your collection and syncs it with Anki's own
+sync code. Your password is passed on once; only the sync key is stored.
+
+- The first **Download from AnkiWeb** replaces whatever collection is there.
+  Nothing is synced before it.
+- After that it syncs when you start or leave a session and after a few idle
+  minutes, with a backup before each sync.
+- It never does a full upload. If Anki requires one, do it from Anki on your
+  computer.
+
+`SYNC_ENDPOINT` points at your own sync server; `SYNC_MEDIA=false` leaves images
+and recordings out. This is an independent project, not affiliated with Anki or
+AnkiWeb: check AnkiWeb's terms before connecting your account.
+
+## Configuration
+
+Everything is in `.env`; `.env.example` explains each line. After editing it,
+run `docker compose up -d` again (with `--build` after changing code).
+
+- **Voices and models:** `TTS_*`, `LLM_*`, `EXPLAIN_*`. `TTS_<LANG>_BASE_URL`
+  gives one language its own endpoint.
+- **Leaving local mode:** comment out `COMPOSE_PROFILES`, then
+  `docker compose --profile local down` and `docker compose up -d`.
+- **Which fields are read:** any note type works, following its card template. To
+  adjust (other language per field, recordings, example sentences), write your own
+  rules to `/data/cards.toml`; `app/cards.toml` shows the format.
+- **Card language** is detected per deck and field from a sample of the cards.
+  ⚙️ corrects a deck, and sets the language used when detection is unsure.
+- **Command line:** `docker compose exec app python -m gobsmart.cli pregen --dry-run`
+
+Never run `docker compose down -v`: it deletes your collection, backups and audio.
+
+## When something fails
+
+`docker compose logs -f app anki` shows what happened and why: model errors with
+the provider's message, speech, sync and ratings. Card text, speech and keys are
+not logged. `LOG_LEVEL=DEBUG` in `.env` adds why cards are left out.
+
+## How it is locked down
+
+Only the web server is published, on `127.0.0.1` unless you change it. Services
+talk over separate internal networks: the speech and language model containers
+have no internet access, and only the app (hosted models) and Anki (sync) can
+reach out. Containers run read-only with all capabilities dropped; all but the
+Ollama ones run without root. The Anki container gets no API keys.
+
+Upgrading an installation from before this: hand the web server its files once, with
+`docker compose run --rm --no-deps --user root --cap-add CHOWN --cap-add DAC_READ_SEARCH --entrypoint chown web -R 1000:1000 /data /config`.
+
+## Adding a language
+
+**For cards** (read aloud, also inside cards of another language):
+
+1. Add an entry to `app/gobsmart/languages.py`: its name, a sample sentence and,
+   so numbers and signs are spoken, what the signs are called.
+2. Hosted speech works right away; set `TTS_VOICE_<CODE>` if it needs its own voice.
+3. Optional local voices: list them in `app/gobsmart/routing.py` and add them to
+   `piper/Dockerfile` or `pocket/`.
+4. Point decks or fields at it in `app/cards.toml`.
+
+**For the interface** (screen, spoken messages, voice commands) there is more to
+translate: `app/web/i18n.js`, the command words in `app/web/voice.js`, a Vosk
+model in the `Dockerfile`, `PHRASES` and `MESSAGES` in `app/gobsmart/main.py`,
+and the language menu in `app/web/index.html`.
+
+## Status
+
+Young project, used on one machine. Voice commands are tested with synthetic
+speech, sync against Anki's own sync server. Running it on a public server, and
+use on phones, are not tested yet. A browser only allows the microphone on
+`localhost` or over HTTPS.
+
+```sh
+docker compose run --rm --build test
+```
+
+## License
+
+[AGPL-3.0-or-later](LICENSE). Built on the `anki` library by Ankitects (AGPL),
+[Vosk](https://alphacephei.com/vosk/) (Apache-2.0),
+[Kyutai Pocket TTS](https://huggingface.co/kyutai/pocket-tts) (code MIT, model
+CC BY 4.0), [Piper](https://github.com/OHF-voice/piper1-gpl) (GPL-3.0, each voice
+under its own license) Ollama and [KaTeX](https://katex.org) (MIT). Models are downloaded at build or first start,
+not shipped in this repository. Icons are from [Lucide](https://lucide.dev) (ISC); the logo
+lettering and the streak use [Lilita One](https://fonts.google.com/specimen/Lilita+One)
+(SIL Open Font License, `app/web/fonts/OFL.txt`).

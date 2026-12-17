@@ -1,0 +1,124 @@
+name: gobsmart
+
+# Only "web" is reachable from outside. Each pair of services that talk has its own internal
+# network (no route to the internet); the few that need the internet get a way out of their own.
+# Changing images: they are pinned by digest, so update the digest with the tag.
+
+x-hardened: &hardened
+  restart: unless-stopped
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  pids_limit: 512
+  logging:   # keep container logs from growing without end
+    driver: json-file
+    options: {max-size: "10m", max-file: "3"}
+
+x-ollama: &ollama
+  <<: *hardened
+  profiles: [local]
+  image: ollama/ollama:0.40.23@sha256:fd07cd63f1f4bd2243d7d85d1b1b0ab89404ce29f21ad87128bf5e75426c93d8
+  volumes: [ollama:/root/.ollama]
+
+services:
+  anki:   # headless Anki: owns the collection and syncs it with AnkiWeb
+    <<: *hardened
+    image: gobsmart-app
+    build: {context: ., target: app}
+    command: ["uvicorn", "--factory", "gobsmart.anki_service:create_app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:   # not the whole .env: this one has no business with API keys
+      APP_TOKEN: ${APP_TOKEN:-}
+      SYNC_ENDPOINT: ${SYNC_ENDPOINT:-}
+      SYNC_MEDIA: ${SYNC_MEDIA:-true}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    volumes:
+      - data:/data
+    networks: [anki, anki_out]
+
+  app:
+    <<: *hardened
+    build: {context: ., target: app}
+    image: gobsmart-app
+    env_file: .env
+    environment:
+      ANKI_URL: http://anki:8000
+    depends_on: [anki]
+    volumes:
+      - data:/data
+      - audio:/data/audio   # paid-for speech, kept when the test data is reset
+    networks: [web_app, anki, piper, pocket, llm, app_out]
+
+  piper:   # local speech, used for the languages that point TTS_<LANG>_BASE_URL at it
+    <<: *hardened
+    build: ./piper
+    image: gobsmart-piper
+    networks: [piper]
+
+  # Only with COMPOSE_PROFILES=local in .env: speech and language model on this machine.
+  pocket:
+    <<: *hardened
+    profiles: [local]
+    build: ./pocket
+    image: gobsmart-pocket
+    environment:
+      HOME: /tmp
+      LOCAL_SPEECH_WORKERS: ${LOCAL_SPEECH_WORKERS:-}   # empty: by cores and memory
+    networks: [pocket]
+
+  ollama:   # runs the model; cannot reach the internet
+    <<: *ollama
+    depends_on:
+      ollama-pull: {condition: service_completed_successfully}
+    networks: [llm]
+
+  ollama-pull:   # fetches the model if it is missing, then exits. The only part with a way out.
+    <<: *ollama
+    restart: on-failure
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        ollama serve >/tmp/serve.log 2>&1 &
+        until ollama list >/dev/null 2>&1; do sleep 1; done
+        ollama show "$$MODEL" >/dev/null 2>&1 || ollama pull "$$MODEL"
+    environment:
+      MODEL: ${LOCAL_LLM_MODEL:-qwen3.5:4b}
+    networks: [ollama_out]
+
+  web:
+    <<: *hardened
+    build: {context: ., target: web}
+    image: gobsmart-web
+    depends_on: [app]
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-${DOMAIN:-:80}}
+    ports:
+      - "${HTTP_BIND:-127.0.0.1:8490}:80"
+      - "${HTTPS_BIND:-127.0.0.1:8493}:443"
+    volumes: [caddy_data:/data, caddy_config:/config]
+    mem_limit: 512m
+    networks: [edge, web_app]
+
+  test:
+    profiles: [test]
+    build: {context: ., target: test}
+    image: gobsmart-test
+    network_mode: none   # the tests bring their own servers
+
+networks:
+  edge:       # published ports, and certificates for your domain
+  app_out:    # hosted speech and language models
+  anki_out:   # AnkiWeb
+  ollama_out: # model download
+  web_app: {internal: true}
+  anki: {internal: true}
+  piper: {internal: true}
+  pocket: {internal: true}
+  llm: {internal: true}
+
+volumes:
+  data:
+  audio:
+  caddy_data:
+  caddy_config:
+  ollama:

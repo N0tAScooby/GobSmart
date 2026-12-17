@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111418">
+  <title>GobSmart</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <p id="message" role="status"></p>
+
+  <form id="login" class="screen" hidden>
+    <h1 class="brand"><img class="logo" src="logo.svg" alt="GobSmart"><img class="slogan" src="slogan.svg" alt="Use your Loaf Mate"></h1>
+    <label><span data-i18n="apiKey">API key</span> <input id="key" type="password" autocomplete="current-password" required></label>
+    <button class="primary" data-i18n="signIn">Sign in</button>
+  </form>
+
+  <section id="decks" class="screen" hidden>
+    <div id="pages">
+      <div id="homePage" class="page">
+        <div class="bar"><h1 class="brand"><img class="logo" src="logo.svg" alt="GobSmart"><img class="slogan" src="slogan.svg" alt="Use your Loaf Mate"></h1><button class="icon" data-action="showSettings" aria-label="Settings" data-i18n-label="settings"><svg class="i" aria-hidden="true"><use href="icons.svg#settings"/></svg></button></div>
+        <div class="today">
+          <div id="goalRing"><div><strong id="goalText"></strong><span data-i18n="dailyGoal">Daily goal</span></div></div>
+          <div class="streak"><strong id="streak"></strong><span data-i18n="dayStreak">day streak</span></div>
+        </div>
+        <p id="streakLine" class="muted"></p>
+        <div class="card">
+          <div id="recent" class="heat"></div>
+          <p class="legend"><span data-i18n="less">less</span><i class="day l0"></i><i class="day l1"></i><i class="day l2"></i><i class="day l3"></i><i class="day l4"></i><span data-i18n="more">more</span></p>
+          <p class="picked" aria-live="polite"></p>
+        </div>
+        <p id="openCards"></p>
+        <button class="primary sayNow" data-action="random"><span data-i18n="sayNow">Now say:</span><strong data-i18n="sayRandom">“Command random”</strong></button>
+        <p id="deckMic" class="mic" aria-live="polite"></p>
+      </div>
+
+      <div id="deckPage" class="page">
+        <div class="bar"><h1 data-i18n="decks">Decks</h1><button class="chip" id="dueOnly" data-action="dueOnly" aria-pressed="false"></button><button class="icon" data-action="showSettings" aria-label="Settings" data-i18n-label="settings"><svg class="i" aria-hidden="true"><use href="icons.svg#settings"/></svg></button></div>
+        <p id="state" aria-live="polite"><span id="deckState"></span><span id="syncState"></span></p>
+        <button id="randomHere" class="chunky wide" data-action="randomHere"></button>
+        <button id="resume" class="chunky wide" data-action="resumeDeck" hidden></button>
+        <nav id="crumbs"></nav>
+        <div class="table">
+          <div class="deckrow head"><span data-i18n="deck">Deck</span><span data-i18n="new">New</span><span data-i18n="learn">Learn</span><span data-i18n="due">Due</span></div>
+          <ul id="deckList"></ul>
+        </div>
+        <div class="row"><button class="quiet" data-action="showSkipped" data-i18n="skippedCards">Skipped cards</button><button class="quiet" data-action="logout" data-i18n="signOut">Sign out</button></div>
+      </div>
+
+      <div id="statsPage" class="page">
+        <div class="bar"><h1 data-i18n="progress_title">Progress</h1><button class="icon quiet" id="yearBack" data-action="yearBack" aria-label="Previous year" data-i18n-label="yearBack"><svg class="i" aria-hidden="true"><use href="icons.svg#chevron-left"/></svg></button><strong id="year"></strong><button class="icon quiet" id="yearOn" data-action="yearOn" aria-label="Next year" data-i18n-label="yearOn"><svg class="i" aria-hidden="true"><use href="icons.svg#chevron-right"/></svg></button></div>
+        <div class="card">
+          <div id="firstHalf" class="heat"></div>
+          <div id="secondHalf" class="heat"></div>
+          <p class="legend"><span data-i18n="less">less</span><i class="day l0"></i><i class="day l1"></i><i class="day l2"></i><i class="day l3"></i><i class="day l4"></i><span data-i18n="more">more</span></p>
+          <p class="picked" aria-live="polite"></p>
+        </div>
+        <div class="tiles">
+          <div class="card"><strong id="best"></strong><span data-i18n="bestStreak">best streak in days</span></div>
+          <div class="card"><strong id="share"></strong><span data-i18n="daysStudied">of days studied (365)</span></div>
+          <div class="card"><strong id="average"></strong><span data-i18n="perDay">average per study day</span></div>
+          <div class="card"><strong id="total"></strong><span data-i18n="totalReviews">reviews in total</span></div>
+        </div>
+        <div class="card"><h2 id="level"></h2><progress id="levelBar" max="1" value="0"></progress><p id="toNext" class="muted"></p></div>
+        <h2 data-i18n="badgesTitle">Achievements</h2>
+        <ul id="badges"></ul>
+      </div>
+    </div>
+    <button id="pagePrev" class="side" data-action="pagePrev" aria-label="Previous page" data-i18n-label="prevPage" hidden><svg class="i" aria-hidden="true"><use href="icons.svg#chevron-left"/></svg></button>
+    <button id="pageNext" class="side" data-action="pageNext" aria-label="Next page" data-i18n-label="nextPage"><svg class="i" aria-hidden="true"><use href="icons.svg#chevron-right"/></svg></button>
+    <nav id="dots">
+      <button data-action="goHome" aria-label="Start" data-i18n-label="homeTitle"><span></span></button>
+      <button data-action="goDecks" aria-label="Decks" data-i18n-label="decks"><span></span></button>
+      <button data-action="goStats" aria-label="Progress" data-i18n-label="progress_title"><span></span></button>
+    </nav>
+  </section>
+
+  <section id="skippedView" class="screen" hidden>
+    <div class="bar"><button class="icon" data-action="stop" aria-label="Back" data-i18n-label="back"><svg class="i" aria-hidden="true"><use href="icons.svg#arrow-left"/></svg></button><h1 data-i18n="skippedTitle">Skipped</h1></div>
+    <ul id="skippedList"></ul>
+  </section>
+
+  <section id="settingsView" class="screen" hidden>
+    <div class="bar"><button class="icon" data-action="stop" aria-label="Back" data-i18n-label="back"><svg class="i" aria-hidden="true"><use href="icons.svg#arrow-left"/></svg></button><h1 data-i18n="settings">Settings</h1></div>
+    <section class="panel"><h2><svg class="i" aria-hidden="true"><use href="icons.svg#globe"/></svg><span data-i18n="language">Language</span></h2>
+      <div class="option"><select id="language"><option value="de">Deutsch</option><option value="en">English</option></select></div>
+    </section>
+    <section class="panel"><h2><svg class="i" aria-hidden="true"><use href="icons.svg#refresh-cw"/></svg><span data-i18n="sync">Sync</span></h2>
+      <p id="syncInfo"></p>
+      <progress id="syncBar" max="1" hidden></progress>
+      <p id="syncCount" class="hint"></p>
+      <form id="syncLogin">
+        <label><span data-i18n="email">AnkiWeb email</span> <input id="syncUser" type="email" autocomplete="username" required></label>
+        <label><span data-i18n="password">Password</span> <input id="syncPassword" type="password" autocomplete="current-password" required></label>
+        <p class="hint" data-i18n="passwordHint">The password is handed to Anki once and not stored.</p>
+        <button class="primary" data-i18n="login">Sign in to AnkiWeb</button>
+      </form>
+      <div id="syncActions" class="starts">
+        <button data-action="syncNow" data-i18n="syncNow">Sync now</button>
+        <button data-action="syncDownload" data-i18n="download">Download from AnkiWeb (replaces the collection here)</button>
+        <button class="quiet" data-action="syncLogout" data-i18n="logoutSync">Sign out of AnkiWeb</button>
+      </div>
+    </section>
+    <section class="panel"><h2><svg class="i" aria-hidden="true"><use href="icons.svg#languages"/></svg><span data-i18n="cardLanguage">Language of the cards</span></h2>
+      <p class="hint" data-i18n="cardLanguageHint">Detected automatically. This one applies when that fails.</p>
+      <div id="cardLanguage" class="option"></div>
+      <details>
+        <summary data-i18n="perDeck">Correct a deck</summary>
+        <div id="deckLanguages"></div>
+      </details>
+    </section>
+    <section class="panel" id="pregen"><h2><svg class="i" aria-hidden="true"><use href="icons.svg#headphones"/></svg><span data-i18n="prepare">Prepare audio</span></h2>
+      <div class="option">
+        <select id="pregenDays"><option value="2" data-i18n="soon">Due today and in 2 days</option><option value="7" data-i18n="week">Due in the next 7 days</option><option value="-1" data-i18n="everything">Whole collection</option></select>
+        <button id="pregenStart" data-action="pregen" data-i18n="start">Generate</button>
+        <button id="pregenStop" class="quiet" data-action="pregenStop" data-i18n="cancel" hidden>Cancel</button>
+      </div>
+      <progress id="pregenBar" max="1" value="0" hidden></progress>
+      <p id="pregenInfo" class="hint"></p>
+    </section>
+    <section class="panel" id="models"><h2><svg class="i" aria-hidden="true"><use href="icons.svg#sliders-horizontal"/></svg><span data-i18n="models">Models and voices</span></h2>
+      <p class="hint" data-i18n="settingsHint">Which model is used for what. Everything generated is kept per model, so switching costs nothing extra. Listening to your provider costs a fraction of a cent once.</p>
+      <div id="settingsList"></div>
+    </section>
+  
+  </section>
+
+  <section id="review" class="screen" hidden>
+    <div class="bar">
+      <button class="icon" data-action="stop" aria-label="Back" data-i18n-label="back" title="Befehl stopp"><svg class="i" aria-hidden="true"><use href="icons.svg#arrow-left"/></svg></button>
+      <div class="title"><small id="deckPath"></small><span id="deckName"></span><small id="micStatus"></small></div>
+      <button class="icon" data-action="dark" aria-label="Dim the screen" data-i18n-label="dim" title="Befehl dunkel"><svg class="i" aria-hidden="true"><use href="icons.svg#moon"/></svg></button>
+    </div>
+    <p id="heard" aria-live="polite"></p>
+    <div class="tools">
+      <button data-action="undo" title="Befehl zurück (z)"><svg class="i" aria-hidden="true"><use href="icons.svg#undo-2"/></svg><span data-i18n="undo">Undo</span></button>
+      <button data-action="repeat" title="Befehl wiederholen (r)"><svg class="i" aria-hidden="true"><use href="icons.svg#volume-2"/></svg><span data-i18n="repeat">Hear again</span></button>
+      <button id="exampleButton" data-action="example" title="Befehl beispiel"><svg class="i" aria-hidden="true"><use href="icons.svg#text-quote"/></svg><span data-i18n="example">Example</span></button>
+      <button id="explainButton" data-action="explain" title="Befehl erklär mir mehr (e)" hidden><svg class="i" aria-hidden="true"><use href="icons.svg#lightbulb"/></svg><span data-i18n="explain">Explain more</span></button>
+      <button data-action="skip" title="Befehl überspringen"><svg class="i" aria-hidden="true"><use href="icons.svg#skip-forward"/></svg><span data-i18n="skip">Skip</span></button>
+      <button id="pause" data-action="pause" title="Befehl pause / weiter"><svg class="i" aria-hidden="true"><use href="icons.svg#pause"/></svg><span>Pause</span></button>
+    </div>
+    <div id="card">
+      <div id="question"></div>
+      <div id="answer" hidden></div>
+      <div id="example" hidden></div>
+      <div id="explanations"></div>
+      <div id="done" hidden><p id="doneTitle"></p><strong id="doneCount"></strong><p data-i18n="reviewsToday">reviews today</p><p id="doneStreak"></p></div>
+    </div>
+    <div id="deckChange" hidden><p data-i18n="deck">Deck</p><strong id="changeName"></strong><p id="changePath"></p></div>
+    <div class="dock">
+      <p id="counts"><span class="new"></span><span class="learn"></span><span class="due"></span></p>
+      <button id="reveal" class="primary" data-action="reveal" data-i18n="reveal">Show answer</button>
+      <div id="ratings" hidden>
+        <button data-action="again" class="rating again"><small></small><span data-i18n="again">Again</span></button>
+        <button data-action="hard" class="rating hard"><small></small><span data-i18n="hard">Hard</span></button>
+        <button data-action="good" class="rating good"><small></small><span data-i18n="good">Good</span></button>
+        <button data-action="easy" class="rating easy"><small></small><span data-i18n="easy">Easy</span></button>
+      </div>
+      <p id="skippedInfo"></p>
+      <p class="hint" data-i18n="commands">“Command …” show · again · hard · good · easy · repeat · example · explain more · undo · skip · pause · continue · stop · dark · light · help</p>
+    </div>
+  </section>
+
+  <dialog id="ask" aria-labelledby="askTitle" aria-describedby="askText">
+    <form method="dialog">
+      <h2 id="askTitle"></h2>
+      <p id="askText"></p>
+      <div class="buttons">
+        <button value="" data-i18n="cancel">Cancel</button>
+        <button id="askYes" value="yes"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="blackout" hidden></div>
+  <script src="vendor/vosk.js"></script>
+  <script src="vendor/katex.min.js"></script>
+  <script src="app.js" type="module"></script>
+</body>
+</html>

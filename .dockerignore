@@ -1,0 +1,8 @@
+*
+!app
+!tests
+!Dockerfile
+!Caddyfile
+**/__pycache__
+!piper
+!pocket

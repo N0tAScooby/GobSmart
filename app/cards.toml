@@ -1,0 +1,21 @@
+# GobSmart works out question and answer from each card's template, so nothing has to be listed here.
+#
+# To adjust how your cards are read, write rules to /data/cards.toml (they win over this file) and
+# restart: `docker compose cp my-cards.toml app:/data/cards.toml && docker compose restart app`.
+#
+#   exclude_decks = ["My::Picture deck*"]          # never asked by voice
+#
+#   [[notetype]]                                    # first match wins; shell-style pattern
+#   match = "My vocabulary"
+#   cards = [{ question = ["Word"], answer = ["Meaning"] }]    # one entry per card template
+#   lang = { Word = "es" }                          # fields in another language
+#   audio = { Word = "Recording" }                  # play the card's own recording
+#   optional_images = ["Picture"]                   # decorative: the card works without it
+#   example = ["Sentence"]                          # read only on "Befehl beispiel"
+#   stop_at = ["Notes:"]                            # text after this marker is not read
+#
+#   [[deck]]                                        # later entries win
+#   match = "Spanish::*"
+#   fields = { Front = "es" }                       # or lang = "es" for every field
+
+exclude_decks = []
