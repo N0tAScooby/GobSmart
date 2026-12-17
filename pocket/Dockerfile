@@ -1,6 +1,6 @@
 # Local German speech with Kyutai Pocket TTS, weights baked in; offline at run time.
 # Model: CC BY 4.0, https://huggingface.co/kyutai/pocket-tts-without-voice-cloning
-FROM python:3.15-slim@sha256:b70a7fb3e60ceaf202ec9643be7d05cfddd334840ec58c54cda64242d743e41d
+FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
 ENV HF_HOME=/models
 # The package version also pins the model revisions it downloads. tokenizers 1.x breaks it.
 RUN pip install --no-cache-dir pocket-tts==4.0.1 "tokenizers<1" numpy==2.5.5 \

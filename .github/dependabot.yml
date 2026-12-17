@@ -6,9 +6,13 @@ updates:
   - package-ecosystem: docker
     directory: /piper
     schedule: {interval: weekly}
+    ignore:   # their wheels (onnxruntime, pocket-tts) do not exist for Python 3.13 and later yet
+      - {dependency-name: python, versions: [">=3.13"]}
   - package-ecosystem: docker
     directory: /pocket
     schedule: {interval: weekly}
+    ignore:   # their wheels (onnxruntime, pocket-tts) do not exist for Python 3.13 and later yet
+      - {dependency-name: python, versions: [">=3.13"]}
   - package-ecosystem: pip
     directory: /app
     schedule: {interval: weekly}
