@@ -1,4 +1,5 @@
 """python -m gobsmart.cli demo | import FILE.colpkg | pregen [--days N] [--max-chars N] [--dry-run]
+    | export-audio [--since DAYS] > FILE.tar | import-audio [--use-settings] < FILE.tar
 
 pregen talks to the running app: use `docker compose exec app ...`. --days -1 means every card."""
 
@@ -74,6 +75,20 @@ def pregen(settings: Settings, args: list):
     print(status)
 
 
+def audio_transfer(settings: Settings, export: bool, args: list):
+    from .state import State
+    from .transfer import export_archive, import_archive
+    state = State(settings.data_dir / "gobsmart.db")
+    if export:
+        since = float(args[args.index("--since") + 1]) if "--since" in args else 0
+        print(export_archive(settings, state, sys.stdout.buffer, since), file=sys.stderr)
+        return
+    result = import_archive(settings, state, sys.stdin.buffer, "--use-settings" in args)
+    print(result)
+    if result["choices"]:
+        print("Voices and models were set to match: restart the app (docker compose restart app).")
+
+
 def main():
     settings = Settings.from_env()
     match sys.argv[1:]:
@@ -81,6 +96,10 @@ def main():
             print(f"Demo collection created: {demo(settings)} cards")
         case ["pregen", *args]:
             pregen(settings, args)
+        case ["export-audio", *args]:
+            audio_transfer(settings, True, args)
+        case ["import-audio", *args]:
+            audio_transfer(settings, False, args)
         case ["import", file]:
             print(f"Imported {import_package(Path(file), settings)} cards")
         case _:

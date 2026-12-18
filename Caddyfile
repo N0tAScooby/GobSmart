@@ -3,10 +3,8 @@
 }
 
 {$SITE_ADDRESS} {
-	encode gzip
-	request_body {
-		max_size 1MB
-	}
+	@compressible not path /api/transfer/*   # audio archives are already compressed
+	encode @compressible gzip
 	header {
 		-Server
 		Strict-Transport-Security "max-age=31536000"
@@ -18,10 +16,23 @@
 		Referrer-Policy no-referrer
 		Cache-Control no-cache
 	}
+	# Request body limits nest, so each route sets its own: only an audio archive may be large.
+	handle /api/transfer/import {
+		request_body {
+			max_size 8GB
+		}
+		reverse_proxy {$APP_UPSTREAM:app:8000}
+	}
 	handle /api/* {
-		reverse_proxy app:8000
+		request_body {
+			max_size 1MB
+		}
+		reverse_proxy {$APP_UPSTREAM:app:8000}
 	}
 	handle {
+		request_body {
+			max_size 1MB
+		}
 		root * /srv/web
 		file_server
 	}

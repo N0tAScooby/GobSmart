@@ -9,9 +9,13 @@ COPY app/gobsmart ./gobsmart
 COPY app/cards.toml .
 
 FROM base AS test
-RUN pip install --no-cache-dir pytest==9.2.0 httpx==0.29.0
+RUN pip install --no-cache-dir pytest==9.2.0 httpx==0.29.0 pyyaml==6.0.3
 COPY tests ./tests
 COPY app/web ./web
+COPY pocket/limits.py ./pocket_files/limits.py
+COPY deploy ./deploy
+COPY docs ./docs
+COPY README.md README.de.md LICENSE ./
 USER gobsmart
 CMD ["pytest", "-q", "-p", "no:cacheprovider", "tests"]
 

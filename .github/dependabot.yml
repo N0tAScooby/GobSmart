@@ -3,6 +3,9 @@ updates:
   - package-ecosystem: docker       # base images, pinned by digest
     directory: /
     schedule: {interval: weekly}
+  - package-ecosystem: docker-compose   # images in the deployment files (Ollama)
+    directory: /deploy
+    schedule: {interval: weekly}
   - package-ecosystem: docker
     directory: /piper
     schedule: {interval: weekly}

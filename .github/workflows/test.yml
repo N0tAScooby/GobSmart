@@ -8,4 +8,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: docker compose run --rm --build test
+      - run: docker compose --project-directory . -f deploy/test.yaml run --rm --build test

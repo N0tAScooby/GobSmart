@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from .languages import LANGUAGES
-from .routing import LOCAL_LLM_URL, LOCAL_SPEECH, LOCAL_URLS, SPEECH_ROLES
+from .routing import LOCAL_LLM_URL, LOCAL_SPEECH, LOCAL_URLS, PIPER, POCKET, SPEECH_ROLES
 
 
 @dataclass
@@ -24,8 +24,10 @@ class Settings:
     sync_endpoint: str = ""  # empty: AnkiWeb
     sync_media: bool = True
     ui_lang: str = "en"  # interface, spoken phrases, explanations; set in the UI
-    speech_workers: int = 1  # parallel copies of the local voice
-    local: bool = False  # the local services are running (COMPOSE_PROFILES=local)
+    speech_workers: int = 0  # LOCAL_SPEECH_WORKERS; 0: the voice server decides by what the machine has
+    local: bool = False  # Pocket TTS runs next to the app (LOCAL_SERVICES has "pocket")
+    piper: bool = False  # Piper does (LOCAL_SERVICES has "piper")
+    ollama: bool = False  # the local language model does (LOCAL_SERVICES has "ollama")
     local_llm_model: str = "qwen3.5:4b"
     explain_locally: bool = False
     choices: dict = field(default_factory=dict)  # role -> backend, from the settings page
@@ -77,12 +79,20 @@ class Settings:
         if role in SPEECH_ROLES:
             lang = SPEECH_ROLES[role]
             override = self.tts_overrides.get(lang, {})
-            local = self.local or override.get("base_url") in LOCAL_URLS
-            return LOCAL_SPEECH[lang][0][0] if local and LOCAL_SPEECH.get(lang) else "hosted"
+            # Local by default where Pocket runs, or .env points this language at a local voice; always
+            # among the services this deployment has. Piper alone does not change anyone's voice.
+            if self.local or override.get("base_url") in LOCAL_URLS:
+                running = [v for v in LOCAL_SPEECH.get(lang, []) if self.runs(v[1])]
+                if running:
+                    return running[0][0]
+            return "hosted"
         if role == "rewrite":
-            return "local" if self.local else "hosted" if self.rewrite else "off"
+            return "local" if self.ollama else "hosted" if self.rewrite else "off"
         hosted = bool(self.explain_api_key)  # writing one on the spot is slow locally
-        return "local" if self.local and (self.explain_locally or not hosted) else "hosted"
+        return "local" if self.ollama and (self.explain_locally or not hosted) else "hosted"
+
+    def runs(self, url: str) -> bool:
+        return self.local if url == POCKET else self.piper if url == PIPER else False
 
     def choice(self, role: str) -> str:
         return self.choices.get(role) or self.default_choice(role)
@@ -116,6 +126,7 @@ class Settings:
     @classmethod
     def from_env(cls) -> "Settings":
         env = lambda name, default="": os.environ.get(name, "").strip() or default
+        services = [name.strip() for name in env("LOCAL_SERVICES").split(",")]   # set by the deployment file
         llm_base_url = env("LLM_BASE_URL").rstrip("/")
         # One key is enough when both use the same provider.
         llm_api_key = env("LLM_API_KEY") or (
@@ -156,17 +167,13 @@ class Settings:
             anki_url=env("ANKI_URL").rstrip("/"),
             sync_endpoint=env("SYNC_ENDPOINT"),
             sync_media=env("SYNC_MEDIA", "true").lower() in ("1", "true", "yes"),
-            speech_workers=speech_workers(env("LOCAL_SPEECH_WORKERS")),
-            local="local" in env("COMPOSE_PROFILES").split(","),
+            speech_workers=int(env("LOCAL_SPEECH_WORKERS") or 0),
+            local="pocket" in services,
+            piper="piper" in services,
+            ollama="ollama" in services,
             local_llm_model=env("LOCAL_LLM_MODEL", "qwen3.5:4b"),
             explain_locally=env("EXPLAIN_LOCAL").lower() in ("1", "true", "yes"),
         )
-
-
-def speech_workers(wanted: str) -> int:
-    """The same rule as pocket/server.py: by cores and memory, each copy takes up to 2 GB."""
-    memory_gb = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 1e9
-    return int(wanted or 0) or max(1, min((os.cpu_count() or 1) // 3, int(memory_gb // 6), 4))
 
 
 def load_token(settings: Settings) -> str:

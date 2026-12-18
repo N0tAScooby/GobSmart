@@ -131,7 +131,7 @@ class AnkiStore(Syncing):
                 return []
             rows = self.col.db.list(
                 "select n.flds from notes n where n.mid = ? and n.id in (select nid from cards where did = ?) "
-                "order by n.id % 997 limit ?", mid, did, int(limit))
+                "order by n.id % 997, n.id limit ?", mid, did, int(limit))
             names = [f["name"] for f in self.col.models.get(mid)["flds"]]
             return [dict(zip(names, row.split("\x1f"))) for row in rows]
 

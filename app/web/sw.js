@@ -1,5 +1,5 @@
 // Network first, so updates apply at once; the cache only covers a flaky connection.
-const CACHE = 'gobsmart-v60';
+const CACHE = 'gobsmart-v64';
 const SHELL = ['./', 'app.js', 'i18n.js', 'voice.js', 'vendor/vosk.js', 'vendor/katex.min.js', 'math.js', 'stats.js', 'mic.svg', 'shuffle.svg', 'icons.svg', 'fonts/LilitaOne-Regular.ttf', 'icon.svg', 'logo.svg', 'slogan.svg', 'sticker-loaf.svg', 'style.css', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', (event) => {

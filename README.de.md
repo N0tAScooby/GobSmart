@@ -2,6 +2,8 @@
 
 <p align="center"><a href="README.md">English</a> · Deutsch</p>
 
+<p align="center">Kochbücher: <a href="docs/cookbook/hosted.de.md">Gehostete Modelle</a> · <a href="docs/cookbook/local-voices.de.md">Lokale Stimmen</a> · <a href="docs/cookbook/fully-local.de.md">Ganz lokal</a> · <a href="docs/cookbook/small-server.de.md">Kleiner Server</a></p>
+
 **Anki-Karten komplett per Sprache wiederholen, auf Hardware, die dir gehört.**
 
 Die Karten werden vorgelesen, du antwortest im Kopf, sagst „Befehl aufdecken“
@@ -16,6 +18,22 @@ wieder in deinem Anki-Konto. Wäsche falten, kochen, spazieren gehen.
 > Aufmerksamkeit braucht, sag „Befehl pause“ oder schalte
 > es aus. Du bist selbst dafür verantwortlich, wann und wo du es benutzt. Die
 > Software kommt ohne jede Gewährleistung.
+
+**Inhalt**
+
+- [Die App](#die-app)
+- [Deinen Aufbau wählen](#deinen-aufbau-wählen)
+- [Lokal zuerst](#lokal-zuerst)
+- [Schnellstart](#schnellstart)
+- [Sprachbefehle](#sprachbefehle)
+- [Funktionen](#funktionen)
+- [Sync](#sync)
+- [Konfiguration](#konfiguration)
+- [Wenn etwas schiefgeht](#wenn-etwas-schiefgeht)
+- [So ist es abgesichert](#so-ist-es-abgesichert)
+- [Eine Sprache hinzufügen](#eine-sprache-hinzufügen)
+- [Stand](#stand)
+- [Lizenz](#lizenz)
 
 ## Die App
 
@@ -40,6 +58,18 @@ spanischen Wörtern und Cockney Rhyming Slang (englisch). Durchtippen, oder Mikr
 Stimmen sind vorab aufgenommen, die Karten erfunden, nichts wird gespeichert. Gebaut mit
 `python demo/build.py`, veröffentlicht von `.github/workflows/demo.yml` (siehe `demo/`).
 
+## Deinen Aufbau wählen
+
+Jede Datei in `deploy/` ist eine vollständige Compose-Datei: kopiere die passende als `compose.yaml`.
+
+| Du hast | Kopiere | Läuft neben der App | Kochbuch |
+|---|---|---|---|
+| Irgendeinen Rechner oder kleinen Server und einen API-Schlüssel | [`deploy/hosted.yaml`](deploy/hosted.yaml) | nichts | [Gehostete Modelle](docs/cookbook/hosted.de.md) |
+| Einen bescheidenen Rechner; Piper-Stimmen darauf (Spanisch voreingestellt, Deutsch und Englisch unter ⚙️) | [`deploy/piper.yaml`](deploy/piper.yaml) | Piper | [Lokale Stimmen](docs/cookbook/local-voices.de.md) |
+| Einige GB freien Speicher, natürliche lokale Stimmen | [`deploy/voices.yaml`](deploy/voices.yaml) | Pocket TTS, Piper | [Lokale Stimmen](docs/cookbook/local-voices.de.md) |
+| Einen starken Rechner, alles lokal | [`deploy/local.yaml`](deploy/local.yaml) | Pocket TTS, Piper, Ollama | [Ganz lokal](docs/cookbook/fully-local.de.md) |
+| Einen 2-GB-Server und anderswo einen starken Rechner | `hosted.yaml` auf dem Server | auf dem Server nichts | [Kleiner Server](docs/cookbook/small-server.de.md) |
+
 ## Lokal zuerst
 
 Jeder KI-Teil kann auf deinem eigenen Rechner laufen. Kein API-Schlüssel, kein
@@ -55,11 +85,8 @@ Abo, keine Token-Kosten.
 
 Im rein lokalen Betrieb mit `EXPLAIN_LOCAL=true` gibt es nur zwei Verbindungen:
 den Sync mit deinem Anki-Server und den Download der Modelle beim ersten Bauen
-und Starten.
-
-Lieber eine gehostete Stimme für eine Sprache und eine lokale für eine andere?
-Auf der Einstellungsseite wählst du pro Sprache und Aufgabe, mit einem
-Hörprobe-Knopf neben jeder Stimme.
+und Starten. Auf der Einstellungsseite wählst du pro Sprache und Aufgabe, mit
+einem Hörprobe-Knopf neben jeder Stimme.
 
 ## Schnellstart
 
@@ -68,50 +95,17 @@ Du brauchst Docker. Sonst wird nichts auf deinem System installiert.
 ```sh
 git clone <dieses Repository> gobsmart && cd gobsmart
 cp .env.example .env
-```
-
-In `.env` für ein rein lokales Setup einkommentieren und setzen:
-
-```ini
-COMPOSE_PROFILES=local
-EXPLAIN_LOCAL=true
-```
-
-Dann:
-
-```sh
-docker compose up -d --build                  # beim ersten Mal: mehrere GB Downloads
+cp deploy/hosted.yaml compose.yaml            # oder piper, voices, local: siehe oben
+docker compose up -d --build
 docker compose exec app cat /data/app_token   # dein Schlüssel zum Anmelden
 ```
 
-Öffne <http://localhost:8490>, melde dich mit diesem Schlüssel an, öffne ⚙️,
-melde dich bei AnkiWeb an und drücke **Von AnkiWeb laden**. Stapel wählen und
-losreden.
+Öffne <http://localhost:8490>, melde dich mit dem Schlüssel an, öffne ⚙️, melde
+dich bei AnkiWeb an und drücke **Von AnkiWeb laden**. Wähle einen Stapel und
+sprich los. Die [Kochbücher](#deinen-aufbau-wählen) führen durch jeden Aufbau.
 
-**Nur ausprobieren?** Lade vor jeder Anmeldung sieben Demokarten mit
+**Nur ausprobieren?** Vor jeder Anmeldung kannst du sieben Demo-Karten laden:
 `docker compose run --rm app python -m gobsmart.cli demo`.
-
-**Lieber ein gehostetes Modell?** Lass `COMPOSE_PROFILES` auskommentiert und
-trage einen Schlüssel in `TTS_API_KEY` ein. Die Voreinstellung nutzt OpenRouter;
-der Kartentext wird dann dorthin gesendet.
-
-### Was lokal kostet
-
-Lokal ist kostenlos beim Geld, nicht bei der Hardware. Gemessen auf einem
-Laptop mit 8 Kernen:
-
-- **Platz und Speicher:** mehrere GB an Images und Modellen. Die Pocket-TTS-Kopien
-  brauchten etwa 4,5 GB Arbeitsspeicher, das Sprachmodell mehr, solange es arbeitet.
-- **Sprache:** Pocket TTS erzeugt etwa 1–2 Sekunden Audio pro Sekunde; Piper ist
-  schneller. Erzeuge vorab, dann starten Wiederholungen sofort.
-- **Umschreiben:** 40–50 Sekunden pro Karte mit dem voreingestellten
-  `qwen3.5:4b`, und kleine Modelle machen Fehler. Umschreibungen, die eine Zahl
-  verlieren, werden verworfen; prüfe trotzdem alles, wo es auf den Wortlaut
-  ankommt, oder schalte das Umschreiben aus.
-- **Kleine Server:** ein VPS mit 2 Kernen und 2 GB kann diese Modelle nicht
-  betreiben. Nimm dort gehostete Modelle.
-
-Stecke den Laptop vor langen Läufen an.
 
 ## Sprachbefehle
 
@@ -192,8 +186,11 @@ hat).
 
 - **Stimmen und Modelle:** `TTS_*`, `LLM_*`, `EXPLAIN_*`. `TTS_<SPRACHE>_BASE_URL`
   gibt einer Sprache einen eigenen Endpunkt.
-- **Den lokalen Betrieb verlassen:** `COMPOSE_PROFILES` auskommentieren, dann
-  `docker compose --profile local down` und `docker compose up -d`.
+- **Umstieg von der einen `compose.yaml` mit `COMPOSE_PROFILES`:** die Datei ist nicht mehr im Repository;
+  kopiere aus `deploy/` die passende (`local,ollama` → `local.yaml`, `local` → `voices.yaml`, nichts →
+  `piper.yaml`, falls eine Sprache das mitgelieferte Piper nutzte, sonst `hosted.yaml`) und lösche die Zeile aus `.env`.
+- **Ändern, was läuft:** kopiere eine andere Datei aus `deploy/` über `compose.yaml`, dann
+  `docker compose up -d --remove-orphans`. Deine Daten bleiben.
 - **Welche Felder gelesen werden:** jeder Notiztyp funktioniert, nach seiner
   Kartenvorlage. Zum Anpassen (andere Sprache je Feld, Aufnahmen, Beispielsätze)
   schreib eigene Regeln nach `/data/cards.toml`; `app/cards.toml` zeigt das Format.
@@ -201,6 +198,8 @@ hat).
   erkannt. ⚙️ korrigiert einen Stapel und legt die Sprache fest, die gilt, wenn
   die Erkennung unsicher ist.
 - **Kommandozeile:** `docker compose exec app python -m gobsmart.cli pregen --dry-run`
+- **Erzeugtes Audio auf eine andere Installation bringen:** ⚙️ → „Audio übertragen“, oder `export-audio` /
+  `import-audio` auf der Kommandozeile. Siehe das [Kochbuch „Kleiner Server“](docs/cookbook/small-server.de.md#3-das-audio-übertragen).
 
 Führe niemals `docker compose down -v` aus: Es löscht deine Sammlung, Backups
 und Audio.
@@ -251,7 +250,7 @@ Betrieb auf einem öffentlichen Server und die Nutzung auf Handys sind noch nich
 getestet. Ein Browser erlaubt das Mikrofon nur auf `localhost` oder über HTTPS.
 
 ```sh
-docker compose run --rm --build test
+docker compose --project-directory . -f deploy/test.yaml run --rm --build test
 ```
 
 ## Lizenz

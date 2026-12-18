@@ -5,20 +5,25 @@ import hmac
 import logging
 import mimetypes
 import secrets
+import tarfile
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 
 import httpx
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
+from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from .cards import Part, Rules, Skip, clean
 from .config import Settings, load_token
 from . import logs
+from .logs import reason
 from .detect import Detector
 from .explain import ExplainError, Explainer
 from .pregen import Pregen
+from .transfer import import_archive, stream_export, wanted
 from .remote import RemoteStore
 from .rewrite import Rewriter
 from .languages import LANGUAGES
@@ -107,6 +112,11 @@ class ChoiceBody(BaseModel):
 class SampleBody(BaseModel):
     lang: str
     backend: str
+
+
+class LimitsBody(BaseModel):
+    workers: int = Field(0, ge=0, le=8)   # 0: automatic
+    models: int = Field(0, ge=0, le=3)
 
 
 class PregenBody(BaseModel):
@@ -405,6 +415,65 @@ def create_app(settings: Settings | None = None, speech: Speech | None = None,
         settings.choices[body.role] = body.backend
         return get_settings()
 
+    def speech_limits():
+        status = speech.local_status(fresh=True)
+        return {"running": bool(status), "detected": status and status["detected"], "using": status and status["using"],
+                "usable_gb": status and status["usable_gb"], "cpus": status and status["cpus"],
+                "override": {"workers": int(settings.choices.get("speech_workers") or 0),
+                             "models": int(settings.choices.get("speech_models") or 0)}}
+
+    @app.get("/api/speech-limits")
+    def get_speech_limits():
+        return speech_limits()
+
+    @app.post("/api/speech-limits")
+    def set_speech_limits(body: LimitsBody):
+        """The owner's say over what detection chose: 0 is automatic. Sent along with every speech request."""
+        for key, value in (("speech_workers", body.workers), ("speech_models", body.models)):
+            if value:
+                state.set_choice(key, str(value))
+                settings.choices[key] = str(value)
+            else:
+                state.clear_choice(key)
+                settings.choices.pop(key, None)
+        return speech_limits()
+
+    import_lock = threading.Lock()
+    MAX_IMPORT = 8_000_000_000
+
+    @app.get("/api/transfer/export")
+    def transfer_export(since: float = 0):
+        """Everything generated (or the last `since` days of it) as one tar, for another installation."""
+        return StreamingResponse(stream_export(settings, state, max(since, 0)), media_type="application/x-tar",
+                                 headers={"Content-Disposition": 'attachment; filename="gobsmart-audio.tar"'})
+
+    @app.post("/api/transfer/import")
+    async def transfer_import(request: Request, use_settings: bool = False):
+        """An archive from /api/transfer/export or the command line. Kept on disk while it is read, then removed."""
+        if not import_lock.acquire(blocking=False):
+            raise HTTPException(409, "Another import is running")
+        path = settings.data_dir / "import.tar.part"
+        try:
+            size = 0
+            with path.open("wb") as out:
+                async for chunk in request.stream():
+                    size += len(chunk)
+                    if size > MAX_IMPORT:
+                        raise HTTPException(413, "That file is too large")
+                    await run_in_threadpool(out.write, chunk)
+            try:
+                with path.open("rb") as source:
+                    result = await run_in_threadpool(import_archive, settings, state, source, use_settings)
+            except (tarfile.TarError, ValueError, OSError, AttributeError) as error:
+                log.warning("Import refused: %s", reason(error))
+                raise HTTPException(400, "That is not an audio archive from GobSmart") from error
+            settings.choices.update({k: v for k, v in state.choices().items() if wanted(k, v)})
+            log.info("Imported audio: %s", result)
+            return result
+        finally:
+            path.unlink(missing_ok=True)
+            import_lock.release()
+
     @app.get("/api/card-languages")
     def card_languages():
         chosen = settings.deck_langs
@@ -533,6 +602,7 @@ def create_app(settings: Settings | None = None, speech: Speech | None = None,
             if path.parent != folder or not path.is_file():
                 raise HTTPException(404, "Sound file is missing from the collection")
             return Response(path.read_bytes(), media_type=mimetypes.guess_type(path.name)[0] or "audio/mpeg")
+        speech.mark_live()
         try:
             content, media_type = speech.joined(item[1]) if item[0] == "joined" else speech.audio(*item[1:])
         except SpeechError as error:

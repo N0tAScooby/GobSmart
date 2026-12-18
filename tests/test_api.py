@@ -399,7 +399,7 @@ def test_local_wav_is_stored_as_much_smaller_mp3(settings):
 
 
 def test_parallel_pregeneration_makes_each_file_once(settings, collection, spoken):
-    settings.speech_workers = 4
+    settings.speech_workers = 4   # the voice server is not there to ask
     with rewriting_app(settings, spoken, []) as client:
         client.post("/api/pregen", json={"days": -1, "max_chars": 100000})
         for _ in range(100):

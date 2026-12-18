@@ -2,6 +2,8 @@
 
 <p align="center">English · <a href="README.de.md">Deutsch</a></p>
 
+<p align="center">Cookbooks: <a href="docs/cookbook/hosted.md">Hosted models</a> · <a href="docs/cookbook/local-voices.md">Local voices</a> · <a href="docs/cookbook/fully-local.md">Fully local</a> · <a href="docs/cookbook/small-server.md">Small server</a></p>
+
 **Review your Anki cards entirely by voice, on hardware you own.**
 
 Cards are read to you, you answer in your head, say "Command show", and rate by voice. Reviews sync back to your Anki account. Fold
@@ -14,6 +16,22 @@ the laundry, cook, go for a walk.
 > anyone else. If something needs your attention, say "Command pause", or
 > switch it off. You are responsible for when and where you use it,
 > and the software comes without any warranty.
+
+**Contents**
+
+- [The app](#the-app)
+- [Choose your setup](#choose-your-setup)
+- [Local first](#local-first)
+- [Quick start](#quick-start)
+- [Voice commands](#voice-commands)
+- [Features](#features)
+- [Sync](#sync)
+- [Configuration](#configuration)
+- [When something fails](#when-something-fails)
+- [How it is locked down](#how-it-is-locked-down)
+- [Adding a language](#adding-a-language)
+- [Status](#status)
+- [License](#license)
 
 ## The app
 
@@ -38,6 +56,18 @@ commands run in your browser, as in the real app. The voices are recorded in adv
 made up and nothing is saved. Built by `python demo/build.py` and published by
 `.github/workflows/demo.yml` (see `demo/`).
 
+## Choose your setup
+
+Each file in `deploy/` is a complete Compose file: copy the one that fits as `compose.yaml`.
+
+| You have | Copy | Runs besides the app | Cookbook |
+|---|---|---|---|
+| Any machine or a small server, and a provider API key | [`deploy/hosted.yaml`](deploy/hosted.yaml) | nothing | [Hosted models](docs/cookbook/hosted.md) |
+| A modest machine; Piper voices on it (Spanish by default, German and English on ⚙️) | [`deploy/piper.yaml`](deploy/piper.yaml) | Piper | [Local voices](docs/cookbook/local-voices.md) |
+| A few GB of free memory, natural local voices | [`deploy/voices.yaml`](deploy/voices.yaml) | Pocket TTS, Piper | [Local voices](docs/cookbook/local-voices.md) |
+| A strong machine, everything local | [`deploy/local.yaml`](deploy/local.yaml) | Pocket TTS, Piper, Ollama | [Fully local](docs/cookbook/fully-local.md) |
+| A 2 GB server, and a strong machine elsewhere | `hosted.yaml` on the server | nothing on the server | [Small server](docs/cookbook/small-server.md) |
+
 ## Local first
 
 Every AI part can run on your own machine. No API key, no subscription, no
@@ -53,10 +83,8 @@ token costs.
 
 In fully local mode with `EXPLAIN_LOCAL=true`, the only traffic is syncing with
 your Anki server, plus downloading the models when you first build and start.
-
-Prefer a hosted voice for one language and a local one for another? The settings
-page lets you choose per language and per task, with a sample button next to
-each voice.
+The settings page lets you choose per language and per task, with a sample
+button next to each voice.
 
 ## Quick start
 
@@ -65,46 +93,17 @@ You need Docker. Nothing else gets installed on your system.
 ```sh
 git clone <this repository> gobsmart && cd gobsmart
 cp .env.example .env
-```
-
-In `.env`, for a fully local setup, uncomment and set:
-
-```ini
-COMPOSE_PROFILES=local
-EXPLAIN_LOCAL=true
-```
-
-Then:
-
-```sh
-docker compose up -d --build                  # first time: several GB of downloads
+cp deploy/hosted.yaml compose.yaml            # or piper, voices, local: see above
+docker compose up -d --build
 docker compose exec app cat /data/app_token   # your key for signing in
 ```
 
 Open <http://localhost:8490>, sign in with that key, open ⚙️, sign in to AnkiWeb
-and press **Download from AnkiWeb**. Pick a deck and start talking.
+and press **Download from AnkiWeb**. Pick a deck and start talking. The
+[cookbooks](#choose-your-setup) give each setup step by step.
 
 **Just trying it out?** Before signing in to anything, load seven demo cards with
 `docker compose run --rm app python -m gobsmart.cli demo`.
-
-**Rather use a hosted model?** Leave `COMPOSE_PROFILES` commented out and put a
-key in `TTS_API_KEY`. The defaults use OpenRouter; card text is then sent to it.
-
-### What local costs you
-
-Local is free in money, not in hardware. Measured on an 8-core laptop:
-
-- **Disk and memory:** several GB of images and models. The Pocket TTS copies
-  used about 4.5 GB of memory, and the language model needs more while it works.
-- **Speech:** Pocket TTS produces about 1–2 seconds of audio per second; Piper
-  is faster. Generate ahead of time and reviews start at once.
-- **Rewriting:** 40–50 seconds per card with the default `qwen3.5:4b`, and small
-  models make mistakes. Rewrites that lose a number are thrown away, but check
-  anything where wording matters, or switch rewriting off.
-- **Small servers:** a 2-core, 2 GB VPS cannot run these models. Use hosted
-  models there.
-
-Plug a laptop in before long generation runs.
 
 ## Voice commands
 
@@ -179,14 +178,19 @@ run `docker compose up -d` again (with `--build` after changing code).
 
 - **Voices and models:** `TTS_*`, `LLM_*`, `EXPLAIN_*`. `TTS_<LANG>_BASE_URL`
   gives one language its own endpoint.
-- **Leaving local mode:** comment out `COMPOSE_PROFILES`, then
-  `docker compose --profile local down` and `docker compose up -d`.
+- **Upgrading from the single `compose.yaml` with `COMPOSE_PROFILES`:** the file is gone from the repository;
+  copy the one from `deploy/` that matches what you ran (`local,ollama` → `local.yaml`, `local` → `voices.yaml`,
+  nothing → `piper.yaml` if a language used the bundled Piper, else `hosted.yaml`) and drop the line from `.env`.
+- **Changing what runs:** copy another file from `deploy/` over `compose.yaml`, then
+  `docker compose up -d --remove-orphans`. Your data stays.
 - **Which fields are read:** any note type works, following its card template. To
   adjust (other language per field, recordings, example sentences), write your own
   rules to `/data/cards.toml`; `app/cards.toml` shows the format.
 - **Card language** is detected per deck and field from a sample of the cards.
   ⚙️ corrects a deck, and sets the language used when detection is unsure.
 - **Command line:** `docker compose exec app python -m gobsmart.cli pregen --dry-run`
+- **Moving generated audio to another installation:** ⚙️ → "Move audio", or `export-audio` / `import-audio`
+  on the command line. See the [small server cookbook](docs/cookbook/small-server.md#3-move-the-audio).
 
 Never run `docker compose down -v`: it deletes your collection, backups and audio.
 
@@ -231,7 +235,7 @@ use on phones, are not tested yet. A browser only allows the microphone on
 `localhost` or over HTTPS.
 
 ```sh
-docker compose run --rm --build test
+docker compose --project-directory . -f deploy/test.yaml run --rm --build test
 ```
 
 ## License

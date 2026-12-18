@@ -85,8 +85,8 @@ export function tone(name) {
 const models = {};   // one per language, each loaded once
 
 export class Voice {
-  constructor({ onCommand, onStatus, onHeard, deaf, language, text }) {
-    Object.assign(this, { onCommand, onStatus, onHeard, deaf, language, text, stream: null, nodes: [], recognizer: null, run: 0 });
+  constructor({ onCommand, onStatus, onHeard, onPartial = () => {}, deaf, language, text }) {
+    Object.assign(this, { onCommand, onStatus, onHeard, onPartial, deaf, language, text, stream: null, nodes: [], recognizer: null, run: 0 });
   }
 
   // False until a tap on the page lets the browser process sound.
@@ -123,6 +123,10 @@ export class Voice {
       armedUntil = armed ? performance.now() + ARMED_MS : 0;
       this.onHeard(heard, Boolean(command || armed));
       if (command) this.onCommand(command);
+    });
+    // Words as they are recognised, before the sentence ends: proof that the microphone works.
+    this.recognizer.on('partialresult', (message) => {
+      if (run === this.run && message.result.partial) this.onPartial(message.result.partial.trim());
     });
     const source = ctx.createMediaStreamSource(stream);
     const processor = ctx.createScriptProcessor(4096, 1, 1);

@@ -1,0 +1,85 @@
+# Hosted models only: the smallest install.
+# Speech and language models come from your provider (see .env), so this runs on any small server.
+# Also the one for a small server that only plays audio made elsewhere (docs/cookbook/small-server.md).
+#
+# Use it: copy this file to the folder of the repository as compose.yaml, fill in .env, then
+#   docker compose up -d --build
+# (or leave it here and run: docker compose --project-directory . -f deploy/hosted.yaml up -d --build)
+# Changing images: they are pinned by digest, so update the digest with the tag.
+name: gobsmart
+
+# Only "web" is reachable from outside. Each pair of services that talk has its own internal
+# network (no route to the internet); the few that need the internet get a way out of their own.
+
+x-hardened: &hardened
+  restart: unless-stopped
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  pids_limit: 512
+  logging:   # keep container logs from growing without end
+    driver: json-file
+    options: {max-size: "10m", max-file: "3"}
+
+
+services:
+  anki:   # headless Anki: owns the collection and syncs it with AnkiWeb
+    <<: *hardened
+    image: gobsmart-app
+    build: {context: ., target: app}
+    command: ["uvicorn", "--factory", "gobsmart.anki_service:create_app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:   # not the whole .env: this one has no business with API keys
+      APP_TOKEN: ${APP_TOKEN:-}
+      SYNC_ENDPOINT: ${SYNC_ENDPOINT:-}
+      SYNC_MEDIA: ${SYNC_MEDIA:-true}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    volumes:
+      - data:/data
+    networks: [anki, anki_out]
+
+  app:
+    <<: *hardened
+    build: {context: ., target: app}
+    image: gobsmart-app
+    env_file: .env
+    environment:
+      ANKI_URL: http://anki:8000
+      LOCAL_SERVICES: ""   # what this file runs next to the app: the app offers only those voices and models
+    depends_on: [anki]
+    volumes:
+      - data:/data
+      - audio:/data/audio   # paid-for speech, kept when the test data is reset
+    networks:
+      web_app:
+        aliases: [gobsmart-app]   # a name no other stack can have, also when "web" shares a network with others
+      anki:
+      app_out:
+
+  web:
+    <<: *hardened
+    build: {context: ., target: web}
+    image: gobsmart-web
+    depends_on: [app]
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-${DOMAIN:-:80}}
+      APP_UPSTREAM: gobsmart-app:8000
+    ports:
+      - "${HTTP_BIND:-127.0.0.1:8490}:80"
+      - "${HTTPS_BIND:-127.0.0.1:8493}:443"
+    volumes: [caddy_data:/data, caddy_config:/config]
+    mem_limit: 512m
+    networks: [edge, web_app]
+
+networks:
+  edge:       # published ports, and certificates for your domain
+  app_out:    # hosted speech and language models
+  anki_out:   # AnkiWeb
+  web_app: {internal: true}
+  anki: {internal: true}
+
+volumes:
+  data:
+  audio:
+  caddy_data:
+  caddy_config:

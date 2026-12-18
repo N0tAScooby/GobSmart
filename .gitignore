@@ -21,3 +21,6 @@ test_decks/
 # demo build output and the downloaded speech recogniser
 _site/
 demo/cache/
+
+# The deployment file you copied from deploy/ (see docs/cookbook)
+/compose.yaml

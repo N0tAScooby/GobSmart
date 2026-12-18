@@ -23,12 +23,26 @@ a requirement, add it here in the same turn.
   samples. Several local voices per language, with country variants, in
   dropdowns. Defaults: Spanish local Piper, German fish-audio/drama-3.
 - Pre-generation keeps a version per setting and skips what already exists.
+- Small machines: local speech detects the memory and cores it really has (cgroup limit, not the
+  host) and loads only as many language models as fit, one at a time on a tight machine; the owner
+  can override it (`LOCAL_SPEECH_WORKERS`/`LOCAL_SPEECH_MODELS`, settings page "This machine").
+  Pre-generation: text work first, then speech grouped by language; one copy yields to a live review.
+- Generated audio can be moved between installations from the settings page ("Move audio") and by
+  `export-audio` / `import-audio`, with the rewrites it depends on; never keys. Caddy's request-body
+  limits nest: the 8 GB one is set only on `/api/transfer/import`, so the 1 MB default must stay
+  per route, not site-wide. The demo hides the panel and refuses XHR to /api/.
 - Local language model runs in Ollama (keep it unless something is clearly better).
 - **Name and brand: GobSmart**, slogan "Use your loaf, mate." Lettering: G, a mouth as the O, b,
   then "Smart" on a tilted white card (Lilita One, outlined in `app/web/logo.svg`). Icon: the
   blue rating ring around the mouth (`app/web/icon.svg`). Blues only, no rainbow lettering.
 - Push to GitHub only when asked.
-- Everything runs from docker compose; nothing is installed by hand. Any
+- Everything runs from docker compose; nothing is installed by hand. There is no `compose.yaml` in
+  the repository: `deploy/*.yaml` are complete files, one per setup, and a user copies one to
+  `compose.yaml` (ignored by git). Each sets `LOCAL_SERVICES` on the app. `tests/test_deploy.py`
+  keeps their shared parts identical: change them together.
+- Documentation: the READMEs start with a table of contents and link the cookbooks in
+  `docs/cookbook/` (one per setup, incl. pre-generating for a small server), each in English and
+  German, kept in step. `tests/test_docs.py` checks every link and anchor. Any
   OpenAI-compatible /v1 API must work. License AGPL, may be open-sourced.
 
 - The language of cards is detected from a sample of each deck; setting it by
@@ -45,7 +59,7 @@ a requirement, add it here in the same turn.
 - The approved design: three swipe screens (start with streak, daily goal and
   heatmap; decks with drill-down; progress), large question text, a rating dial.
 - What speech recognition understood shows as one line at the top, commands or
-  not. No developer log or switch.
+  not, with words appearing live while speaking (partial results). No developer log or switch.
 - Streak and heatmap days end at Anki's rollover hour in the user's time zone.
 
 ## Safety rules for sync
@@ -65,6 +79,8 @@ a requirement, add it here in the same turn.
 - LaTeX formulas are displayed typeset in the app, not as source.
 - Words of another language inside a card are read by that language's voice.
 - "Befehl zufällig" on the deck list starts a session.
+- On the start screen a dialog (once per visit) loads the Vosk model and asks for the microphone
+  from one tap, so the first session already listens; "Not now" skips it.
 - Anyone must be able to load their own cards and have them work without editing
   files. One user per installation. Plan: REFACTOR.md.
 - Arrow chains are told as a sequence ("A, dann B, danach C").
@@ -78,6 +94,6 @@ a requirement, add it here in the same turn.
   the browser; the build downloads the pinned recogniser and models into `demo/cache`).
 - Its speech is made ahead of time with the voices chosen on the settings page of the running stack
   (local ones only), and kept in `demo/audio`. Rebuild: `python demo/build.py` (`audio` needs
-  `docker compose up -d`; `site` alone needs only a network the first time). Re-run `audio` after
+  the stack running from `deploy/voices.yaml` or `local.yaml`; `site` alone needs only a network the first time). Re-run `audio` after
   changing `demo/content.py`; the Action rebuilds the page when `app/web` changes.
 - The demo must never take a password or send anything anywhere: AnkiWeb sign-in is switched off in it.

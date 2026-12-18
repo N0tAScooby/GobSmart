@@ -39,25 +39,43 @@ class Pregen:
             log.info("Audio job%s: %d cards to check", " (dry run)" if dry_run else "", len(card_ids))
 
             guard = threading.Lock()
+            todo = []   # (text, language) still to be spoken, in the order cards come
 
-            def speak(items):
-                for text, lang in items:
+            def collect(items):
+                with guard:
+                    for text, lang in items:
+                        if (text, lang) not in seen and not self.speech.cached(text, lang):
+                            seen.add((text, lang))
+                            todo.append((text, lang))
+
+            def card(card_id):
+                if self.cancelled:
+                    return
+                items = None if card_id in skipped else self.prepare(card_id, rewrite=not dry_run)
+                if items is not None:
                     with guard:
-                        if self.cancelled or status["stopped"]:
-                            return
-                        if (text, lang) in seen or self.speech.cached(text, lang):
-                            continue
-                        seen.add((text, lang))
-                        # An endpoint without a key is our own and costs nothing: no limit.
-                        if self.speech.free(lang):
-                            status["local_chars"] += len(text)
-                        elif status["new_chars"] + len(text) > max_chars:
-                            status["stopped"] = "character limit reached"
-                            return
-                        else:
-                            status["new_chars"] += len(text)
-                    if dry_run:
-                        continue
+                        status["cards"] += 1
+                    collect(items)
+                with guard:
+                    status["done"] += 1
+
+            def speak(item):
+                text, lang = item
+                with guard:
+                    if self.cancelled or status["stopped"]:
+                        return
+                    # An endpoint without a key is our own and costs nothing: no limit.
+                    if self.speech.free(lang):
+                        status["local_chars"] += len(text)
+                    elif status["new_chars"] + len(text) > max_chars:
+                        status["stopped"] = "character limit reached"
+                        return
+                    else:
+                        status["new_chars"] += len(text)
+                if not dry_run:
+                    # With a single copy of the voice, a review in progress comes first.
+                    while self.speech.free(lang) and self.speech.live() and self.speech.workers() <= 1 and not self.cancelled:
+                        time.sleep(2)
                     try:
                         self.speech.audio(text, lang)
                         with guard:
@@ -67,23 +85,23 @@ class Pregen:
                             status["errors"] += 1
                             if status["errors"] >= 5:  # no money or provider down: stop asking
                                 status["stopped"] = str(error)
-
-            def card(card_id):
-                if self.cancelled or status["stopped"]:
-                    return
-                items = None if card_id in skipped else self.prepare(card_id, rewrite=not dry_run)
-                if items is not None:
-                    with guard:
-                        status["cards"] += 1
-                    speak(items)
                 with guard:
                     status["done"] += 1
 
-            speak(self.extras())
-            # Several cards at once, one copy of the local voice left free for live reviews.
-            workers = 1 if dry_run else max(1, self.settings.speech_workers - 1)
-            with ThreadPoolExecutor(workers) as pool:
+            collect(self.extras())
+            # First all the text work (the language model), then all the speech (the voice model),
+            # one language after the other: a small machine holds only one model at a time.
+            with ThreadPoolExecutor(1 if dry_run else max(1, self.speech.workers() - 1)) as pool:
                 list(pool.map(card, card_ids))
+            status.update(phase="speech", done=0, total=len(todo))
+            # Paid speech keeps the order of the cards, so a character limit is spent on what is due first.
+            # Our own voice goes one language after the other (stable: cards stay in order within one).
+            todo = [i for i in todo if not self.speech.free(i[1])] + sorted(
+                (i for i in todo if self.speech.free(i[1])), key=lambda item: item[1])
+            # Several at once, one copy of the local voice left free for live reviews.
+            workers = 1 if dry_run else max(1, self.speech.workers() - 1)
+            with ThreadPoolExecutor(workers) as pool:
+                list(pool.map(speak, todo))
             if self.cancelled:
                 status["stopped"] = "cancelled"
             log.info("Audio job done: %d files made, %d errors%s", status["files"], status["errors"],

@@ -50,6 +50,33 @@ async function listenForStart() {
   if (permission?.state === 'granted' && !voice.active && !$('decks').hidden) startListening();
 }
 
+// Once per visit, on the start screen: load the recogniser and ask for the microphone from a tap,
+// so the first session already listens. "Not now" leaves the old behaviour (it loads on Start).
+let voiceOffered = false;
+function offerVoiceSetup() {
+  if (voiceOffered || (voice.ready && voice.awake) || !navigator.mediaDevices?.getUserMedia) return;
+  voiceOffered = true;
+  const dialog = $('voiceSetup');
+  $('voiceProgress').textContent = '';
+  dialog.showModal();
+  $('voiceGo').disabled = false;
+}
+$('voiceGo').addEventListener('click', async () => {
+  const go = $('voiceGo');
+  go.disabled = true;
+  try {
+    await voice.start();   // inside the tap: the browser allows the microphone and sound
+    tone('ok');
+    $('voiceProgress').textContent = t('voiceReadyShort');
+    setTimeout(() => $('voiceSetup').close(), 600);
+  } catch (error) {
+    voice.stop();
+    $('voiceProgress').textContent = t('noMic') + error.message;
+    go.disabled = false;
+  }
+});
+$('voiceSetup').addEventListener('click', (event) => { if (event.target === $('voiceSetup')) $('voiceSetup').close(); });
+
 function say(message) { $('message').textContent = message; }
 
 // Safe to send twice: reads, starting a session, and answers (they carry a request id).
@@ -148,14 +175,25 @@ function showHeard(text, isCommand) {
   heardTimer = setTimeout(() => { $('heard').textContent = ''; $('deckMic').textContent = startHint(); }, 6000);
 }
 
+function showPartial(text) {
+  const words = text.replaceAll('[unk]', '…');
+  $('heard').textContent = words;
+  $('heard').className = 'partial';
+  if (!$('decks').hidden) $('deckMic').textContent = words;
+  clearTimeout(heardTimer);
+  heardTimer = setTimeout(() => { $('heard').textContent = ''; $('deckMic').textContent = startHint(); }, 6000);
+}
+
 const voice = new Voice({
   onHeard: showHeard,
+  onPartial: showPartial,
   language: () => lang,
   text: t,
   deaf: () => speaking || performance.now() < quietUntil,
   onCommand: (command) => handleVoice(command),
   onStatus: (message) => {
     $('micStatus').textContent = message;
+    if ($('voiceSetup').open && message) $('voiceProgress').textContent = message;
     $('deckMic').textContent = message === t('micReady') ? startHint() : message;
   },
 });
@@ -302,6 +340,23 @@ async function playSample(lang, backend, button) {
 function forgetAudio() {
   for (const promise of blobs.values()) promise.then(URL.revokeObjectURL, () => {});
   blobs.clear();
+}
+
+// The detected limits of the local voice, and the owner's say over them (Automatic = detected).
+function renderLimits(info) {
+  $('limits').hidden = !info.running;
+  if (!info.running) return;
+  const { detected, using, override } = info;
+  $('limitsInfo').textContent = t('limitsInfo', info.cpus, info.usable_gb, detected.workers, detected.models)
+    + (override.workers || override.models ? ` → ${using.workers} / ${using.models}` : '');
+  const fill = (element, count, chosen, found) => {
+    element.replaceChildren(new Option(`${t('automatic')} (${found})`, 0, false, !chosen),
+      ...Array.from({ length: count }, (_, i) => new Option(String(i + 1), i + 1, false, i + 1 === chosen)));
+    element.onchange = () => run(async () => renderLimits(await json('speech-limits',
+      { workers: Number($('limitWorkers').value), models: Number($('limitModels').value) })));
+  };
+  fill($('limitWorkers'), 8, override.workers, detected.workers);
+  fill($('limitModels'), 3, override.models, detected.models);
 }
 
 function renderCardLanguages({ default: fallback, codes, decks }) {
@@ -476,12 +531,67 @@ const actions = {
       $('pregenStart').disabled = false;
     }
   },
+  // The archive is kept in memory while it arrives: fine for a few hundred MB, use --since for less.
+  async transferExport() {
+    const info = $('transferInfo');
+    info.textContent = t('transferPreparing');
+    const response = await api('transfer/export?since=' + Number($('transferSince').value));
+    const reader = response.body.getReader();
+    const parts = [];
+    let got = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      parts.push(value);
+      got += value.length;
+      info.textContent = t('transferReceived', Math.round(got / 1e6));
+    }
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob(parts, { type: 'application/x-tar' }));
+    link.download = 'gobsmart-audio.tar';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+    info.textContent = t('transferReceived', Math.round(got / 1e6)).replace(' …', '');
+  },
+  async transferImport() {
+    const file = $('transferFile').files[0];
+    const info = $('transferInfo');
+    if (!file) { info.textContent = t('transferPick'); return; }
+    $('transferBar').hidden = false;
+    $('transferBar').value = 0;
+    const reply = await new Promise((resolve) => {
+      const request = new XMLHttpRequest();   // fetch cannot report how much has been sent
+      request.open('POST', '/api/transfer/import?use_settings=' + ($('transferSettings').checked ? 1 : 0));
+      request.setRequestHeader('Authorization', 'Bearer ' + key);
+      request.upload.onprogress = (event) => {
+        $('transferBar').value = event.loaded / event.total;
+        info.textContent = t('transferSent', Math.round(100 * event.loaded / event.total));
+      };
+      request.onload = () => resolve({ status: request.status, text: request.responseText });
+      request.onerror = () => resolve({ status: 0, text: '' });
+      request.send(file);
+    });
+    $('transferBar').hidden = true;
+    if (reply.status === 401) { logout(); throw new Error(t('badKey')); }
+    if (reply.status !== 200) {
+      let why = reply.text;
+      try { why = JSON.parse(reply.text).detail; } catch { /* not JSON: show it as it is */ }
+      throw new Error(t('transferFailed') + (why || 'no connection'));
+    }
+    const result = JSON.parse(reply.text);
+    info.textContent = t('transferDone', result.files, result.skipped, result.rewrites) + (result.choices ? t('transferDoneChoices') : '');
+    $('transferFile').value = '';
+    forgetAudio();   // the same card may now have another voice
+    renderSettings(await json('settings'));
+    renderLimits(await json('speech-limits'));
+  },
   async pregenStop() { showPregen(await json('pregen/cancel', {})); },
   async showSettings() {
     renderSettings(await json('settings'));
     renderSync(await json('sync'));
     renderCardLanguages(await json('card-languages'));
     showPregen(await json('pregen'));
+    renderLimits(await json('speech-limits'));
     show('settingsView');
   },
   async syncNow() { await working(() => json('sync', {})); },
@@ -752,7 +862,7 @@ async function showDecks(quiet) {
   say(!status.collection ? t('noCollection') : status.speech ? '' : t('noSpeech'));
   show('decks');
   markDot(Math.round($('pages').scrollLeft / ($('pages').clientWidth || 1)));
-  if (!quiet) json('sync').then(showSync, () => showSync(null));
+  if (!quiet) { json('sync').then(showSync, () => showSync(null)); offerVoiceSetup(); }
 }
 
 function logout() {

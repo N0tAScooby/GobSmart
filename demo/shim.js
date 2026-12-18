@@ -221,6 +221,7 @@
           decks: data.decks.map((d) => ({ name: d.name, depth: d.name.split('::').length - 1, lang: '' })) });
       case 'pregen': return json({ running: false, cards: 0, new_chars: 0, local_chars: 0 });
       case 'pregen/cancel': return json({ running: false });
+      case 'speech-limits': return json({ running: false });
       case 'sync': case 'sync/logout': return json(SYNC());
       // A password typed into a demo must not go anywhere: signing in is simply not offered.
       case 'sync/login': case 'sync/download': return fail('Signing in to AnkiWeb is switched off in the demo.', 409);
@@ -228,10 +229,20 @@
     }
   }
 
+  // The upload goes through XMLHttpRequest, for its progress: refuse that too, and do not offer the panel.
+  const realOpen = XMLHttpRequest.prototype.open;
+  XMLHttpRequest.prototype.open = function (method, url, ...rest) {
+    if (String(url).includes('/api/')) throw new Error('Nothing is sent anywhere from the demo.');
+    return realOpen.call(this, method, url, ...rest);
+  };
+  document.addEventListener('DOMContentLoaded', () => { document.getElementById('transfer').hidden = true; });
+
   window.fetch = (input, init = {}) => {
     const url = new URL(typeof input === 'string' ? input : input.url, document.baseURI);
     const at = url.pathname.indexOf('/api/');
     if (at < 0) return realFetch(input, init);
+    // Moving audio would send files: not in the demo.
+    if (url.pathname.includes('/api/transfer/')) return Promise.resolve(new Response('Moving audio is switched off in the demo.', { status: 409 }));
     const body = init.body ? JSON.parse(init.body) : undefined;
     return route(url.pathname.slice(at + 5) + url.search, init.method || 'GET', body);
   };

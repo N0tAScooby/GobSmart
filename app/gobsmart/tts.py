@@ -15,9 +15,11 @@ import lameenc
 
 from .languages import LANGUAGES
 from .logs import reason
+from .routing import POCKET
 from .speakable import speakable
 
 MAX_CHARS = 1500
+POCKET_STATUS = POCKET.rsplit("/v1", 1)[0] + "/status"
 log = logging.getLogger("gobsmart.tts")
 
 
@@ -115,6 +117,38 @@ class Speech:
         self.cache = settings.data_dir / "audio"
         self.client = client or httpx.Client()
         self._locks = {}  # one request per text, also when the look-ahead is at it
+        self._live = 0.0   # when a review last asked for audio
+        self._status = (0.0, None)
+
+    def mark_live(self):
+        self._live = time.monotonic()
+
+    def live(self, within: float = 30.0) -> bool:
+        """A review is going on: background work should leave the voice alone."""
+        return time.monotonic() - self._live < within
+
+    def limits(self) -> dict:
+        """What the owner chose on the settings page (0: automatic), as headers for our own voice server."""
+        names = {"X-Speech-Workers": "speech_workers", "X-Speech-Models": "speech_models"}
+        return {header: str(self.settings.choices[key]) for header, key in names.items() if self.settings.choices.get(key)}
+
+    def local_status(self, fresh: bool = False):
+        """What the local voice server says about this machine and its limits, or None."""
+        at, known = self._status
+        if not fresh and time.monotonic() - at < 20:
+            return known
+        try:
+            reply = self.client.get(POCKET_STATUS, headers=self.limits(), timeout=3)
+            known = reply.json() if reply.status_code == 200 else None
+        except (httpx.HTTPError, ValueError):
+            known = None
+        self._status = (time.monotonic(), known)
+        return known
+
+    def workers(self) -> int:
+        """Copies of the local voice that can run at once."""
+        known = self.local_status()
+        return int(known["using"]["workers"]) if known else self.settings.speech_workers or 4   # hosted: requests in parallel
 
     def available(self, lang: str, backend: str = "") -> bool:
         return self.settings.endpoint(lang, backend) is not None
@@ -174,7 +208,8 @@ class Speech:
         try:
             response = self.client.post(
                 f"{end['base_url']}/audio/speech", timeout=600 if end["api_key"] == "local" else 60,
-                headers={"Authorization": f"Bearer {end['api_key']}"} if end["api_key"] else {},
+                headers=({"Authorization": f"Bearer {end['api_key']}"} if end["api_key"] else {})
+                | (self.limits() if end["api_key"] == "local" else {}),
                 json=body,
             )
         except httpx.HTTPError as error:

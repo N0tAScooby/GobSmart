@@ -2,7 +2,7 @@
 """Builds the demo page: _site/demo, a static copy of the app that runs against pretend data.
 
     python demo/build.py audio   speak every line with the voices chosen in the running stack
-                                 (docker compose up -d first; local voices only, nothing is sent out)
+                                 (the stack up first, from deploy/voices.yaml or local.yaml; local voices only, nothing is sent out)
     python demo/build.py site    put _site/demo together from app/web, the shim, the cards and the audio
     python demo/build.py         both
 
@@ -154,7 +154,7 @@ def make_site():
     elif cached.exists():
         shutil.copy(cached, OUT / "vendor" / "katex.min.js")
     else:
-        sys.exit("KaTeX is missing: start the stack once (docker compose up -d) so it can be copied.")
+        sys.exit("KaTeX is missing: start the stack once (copy a file from deploy/ to compose.yaml, then docker compose up -d) so it can be copied.")
     for path in speech_recogniser():
         shutil.copy(path, OUT / "vendor" / path.name)
     shutil.copy(cached.with_name("LICENSE-katex.txt"), OUT / "vendor" / "LICENSE-katex.txt")

@@ -1,8 +1,14 @@
+# Everything on this machine: voices (Pocket TTS, Piper) and the language model (Ollama).
+# Needs a strong machine. Only syncing with AnkiWeb (and fetching the model once) uses the internet.
+#
+# Use it: copy this file to the folder of the repository as compose.yaml, fill in .env, then
+#   docker compose up -d --build
+# (or leave it here and run: docker compose --project-directory . -f deploy/local.yaml up -d --build)
+# Changing images: they are pinned by digest, so update the digest with the tag.
 name: gobsmart
 
 # Only "web" is reachable from outside. Each pair of services that talk has its own internal
 # network (no route to the internet); the few that need the internet get a way out of their own.
-# Changing images: they are pinned by digest, so update the digest with the tag.
 
 x-hardened: &hardened
   restart: unless-stopped
@@ -15,9 +21,9 @@ x-hardened: &hardened
     driver: json-file
     options: {max-size: "10m", max-file: "3"}
 
+
 x-ollama: &ollama
   <<: *hardened
-  profiles: [local]
   image: ollama/ollama:0.40.23@sha256:fd07cd63f1f4bd2243d7d85d1b1b0ab89404ce29f21ad87128bf5e75426c93d8
   volumes: [ollama:/root/.ollama]
 
@@ -43,27 +49,36 @@ services:
     env_file: .env
     environment:
       ANKI_URL: http://anki:8000
+      LOCAL_SERVICES: "pocket,piper,ollama"   # what this file runs next to the app: the app offers only those voices and models
     depends_on: [anki]
     volumes:
       - data:/data
       - audio:/data/audio   # paid-for speech, kept when the test data is reset
-    networks: [web_app, anki, piper, pocket, llm, app_out]
+    networks:
+      web_app:
+        aliases: [gobsmart-app]   # a name no other stack can have, also when "web" shares a network with others
+      anki:
+      piper:
+      pocket:
+      llm:
+      app_out:
 
-  piper:   # local speech, used for the languages that point TTS_<LANG>_BASE_URL at it
+  piper:   # local speech with Piper: many voices, light on memory
     <<: *hardened
     build: ./piper
     image: gobsmart-piper
     networks: [piper]
 
-  # Only with COMPOSE_PROFILES=local in .env: speech and language model on this machine.
-  pocket:
+  # Only with COMPOSE_PROFILES=local in .env: speech on this machine. Add "ollama" (local,ollama) for the language model too.
+
+  pocket:   # local speech with Kyutai Pocket TTS: German, English, Spanish
     <<: *hardened
-    profiles: [local]
     build: ./pocket
     image: gobsmart-pocket
     environment:
       HOME: /tmp
-      LOCAL_SPEECH_WORKERS: ${LOCAL_SPEECH_WORKERS:-}   # empty: by cores and memory
+      LOCAL_SPEECH_WORKERS: ${LOCAL_SPEECH_WORKERS:-}   # empty: detected from the cores and memory this container has
+      LOCAL_SPEECH_MODELS: ${LOCAL_SPEECH_MODELS:-}     # languages each copy keeps in memory; empty: detected
     networks: [pocket]
 
   ollama:   # runs the model; cannot reach the internet
@@ -92,18 +107,13 @@ services:
     depends_on: [app]
     environment:
       SITE_ADDRESS: ${SITE_ADDRESS:-${DOMAIN:-:80}}
+      APP_UPSTREAM: gobsmart-app:8000
     ports:
       - "${HTTP_BIND:-127.0.0.1:8490}:80"
       - "${HTTPS_BIND:-127.0.0.1:8493}:443"
     volumes: [caddy_data:/data, caddy_config:/config]
     mem_limit: 512m
     networks: [edge, web_app]
-
-  test:
-    profiles: [test]
-    build: {context: ., target: test}
-    image: gobsmart-test
-    network_mode: none   # the tests bring their own servers
 
 networks:
   edge:       # published ports, and certificates for your domain

@@ -52,7 +52,7 @@ def test_clean_and_chunks():
 
 
 def test_one_env_line_makes_everything_local(monkeypatch):
-    for name, value in {"COMPOSE_PROFILES": "local", "TTS_BASE_URL": "https://hosted/v1", "TTS_API_KEY": "secret",
+    for name, value in {"LOCAL_SERVICES": "pocket,piper,ollama", "TTS_BASE_URL": "https://hosted/v1", "TTS_API_KEY": "secret",
                         "TTS_MODEL": "m", "TTS_VOICE_DE": "v", "LLM_BASE_URL": "https://hosted/v1",
                         "LLM_MODEL": "l"}.items():
         monkeypatch.setenv(name, value)
@@ -63,3 +63,28 @@ def test_one_env_line_makes_everything_local(monkeypatch):
     monkeypatch.setenv("EXPLAIN_LOCAL", "true")
     settings = Settings.from_env()
     assert settings.llm("explain")["local"] and settings.endpoint("explain")["api_key"] == "local"
+
+
+def test_local_voices_without_the_language_model(monkeypatch):
+    for name, value in {"LOCAL_SERVICES": "pocket,piper", "TTS_BASE_URL": "https://hosted/v1", "TTS_API_KEY": "secret",
+                        "TTS_MODEL": "m", "TTS_VOICE_DE": "v", "LLM_BASE_URL": "https://hosted/v1",
+                        "LLM_API_KEY": "k", "LLM_MODEL": "l", "REWRITE": "true"}.items():
+        monkeypatch.setenv(name, value)
+    settings = Settings.from_env()
+    assert settings.endpoint("de")["api_key"] == "local"   # the voices are local
+    assert settings.choice("rewrite") == "hosted" and settings.choice("explain") == "hosted"   # no ollama running
+
+
+def test_only_the_voices_a_deployment_runs_are_offered_by_default(monkeypatch):
+    base = {"TTS_BASE_URL": "https://hosted/v1", "TTS_API_KEY": "secret", "TTS_MODEL": "m", "TTS_VOICE_DE": "v"}
+    monkeypatch.setenv("TTS_ES_BASE_URL", "http://piper:8000/v1")   # as .env.example has it
+    monkeypatch.setenv("TTS_ES_MODEL", "piper")
+    monkeypatch.setenv("TTS_ES_VOICE", "es_ES-davefx-medium")
+    for services, de, es in (("", "hosted", "hosted"), ("piper", "hosted", "piper:es_ES-davefx-medium"),
+                             ("pocket", "pocket:juergen", "pocket:lola"), ("pocket,piper", "pocket:juergen", "piper:es_ES-davefx-medium")):
+        for name, value in {**base, "LOCAL_SERVICES": services}.items():
+            monkeypatch.setenv(name, value)
+        settings = Settings.from_env()
+        assert (settings.choice("speech_de"), settings.choice("speech_es")) == (de, es), services
+        if not services:   # no Piper here: the Spanish override falls back to the provider
+            assert settings.endpoint("es")["base_url"] == "https://hosted/v1"

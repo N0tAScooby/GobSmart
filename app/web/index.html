@@ -121,6 +121,26 @@
       <progress id="pregenBar" max="1" value="0" hidden></progress>
       <p id="pregenInfo" class="hint"></p>
     </section>
+    <section class="panel" id="transfer"><h2><svg class="i" aria-hidden="true"><use href="icons.svg#refresh-cw"/></svg><span data-i18n="transferTitle">Move audio</span></h2>
+      <p class="hint" data-i18n="transferHint">Make audio on a strong machine, play it on a weak one. The file holds the audio, the rewrites it was made from and, if you wish, your voice and model choices, never keys. Both installations need the same collection.</p>
+      <div class="option">
+        <select id="transferSince" aria-label="Which audio"><option value="0" data-i18n="transferAll">All audio</option><option value="1" data-i18n="transferDay">Made in the last day</option><option value="7" data-i18n="transferWeek">Made in the last 7 days</option><option value="30" data-i18n="transferMonth">Made in the last 30 days</option></select>
+        <button data-action="transferExport" data-i18n="transferDownload">Download</button>
+      </div>
+      <div class="option">
+        <input id="transferFile" type="file" accept=".tar,application/x-tar" aria-label="Audio archive">
+        <button data-action="transferImport" data-i18n="transferUpload">Import</button>
+      </div>
+      <label class="check"><input id="transferSettings" type="checkbox"> <span data-i18n="transferUseSettings">Also take over the voice and model choices of the file</span></label>
+      <progress id="transferBar" max="1" value="0" hidden></progress>
+      <p id="transferInfo" class="hint" role="status"></p>
+    </section>
+    <section class="panel" id="limits" hidden><h2><svg class="i" aria-hidden="true"><use href="icons.svg#sliders-horizontal"/></svg><span data-i18n="limitsTitle">This machine</span></h2>
+      <p class="hint" id="limitsInfo"></p>
+      <label class="option"><span data-i18n="limitsCopies">Copies of the voice at once</span><select id="limitWorkers"></select></label>
+      <label class="option"><span data-i18n="limitsModels">Languages kept in memory per copy</span><select id="limitModels"></select></label>
+      <p class="hint" data-i18n="limitsHint">Detected automatically. Change it only if your machine was judged too weak or too strong: fewer languages in memory is slower when languages mix, but needs less RAM.</p>
+    </section>
     <section class="panel" id="models"><h2><svg class="i" aria-hidden="true"><use href="icons.svg#sliders-horizontal"/></svg><span data-i18n="models">Models and voices</span></h2>
       <p class="hint" data-i18n="settingsHint">Which model is used for what. Everything generated is kept per model, so switching costs nothing extra. Listening to your provider costs a fraction of a cent once.</p>
       <div id="settingsList"></div>
@@ -172,6 +192,18 @@
       <div class="buttons">
         <button value="" data-i18n="cancel">Cancel</button>
         <button id="askYes" value="yes"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="voiceSetup" aria-labelledby="voiceTitle" aria-describedby="voiceText">
+    <form method="dialog">
+      <h2 id="voiceTitle" data-i18n="voiceSetupTitle">Set up voice commands</h2>
+      <p id="voiceText" data-i18n="voiceSetupText"></p>
+      <p id="voiceProgress" role="status"></p>
+      <div class="buttons">
+        <button value="" data-i18n="notNow">Not now</button>
+        <button id="voiceGo" type="button" class="primary" data-i18n="voiceSetupGo">Set up</button>
       </div>
     </form>
   </dialog>
