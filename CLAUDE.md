@@ -140,6 +140,9 @@ a requirement, add it here in the same turn.
 - "Befehl zufällig" on the deck list starts a session.
 - On the start screen a dialog (once per visit) loads the Vosk model and asks for the microphone
   from one tap, so the first session already listens; "Not now" skips it.
+- The phone's back key or swipe steps back inside the app (review, settings and lists to the deck
+  screens, a drilled deck to all decks, the other swipe screens to the start) and leaves the app
+  only from the start screen.
 - A reload returns to the same screen (swipe page, drilled deck, settings, or the review, paused
   until a tap) and does not ask to set up voice again once that was done.
 - Anyone must be able to load their own cards and have them work without editing

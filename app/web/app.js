@@ -43,7 +43,50 @@ function show(view) {
   if (view !== 'login' && !restoring) keepPlace({ view });
   if (view === 'settings' || view === 'login') voice.stop();
   if (view === 'decks') { $('deckMic').textContent = startHint(); listenForStart(); }
+  trail();
 }
+
+// The phone's back key or gesture steps back inside the app and leaves it only from the start
+// screen: the history holds one entry for every step away from there.
+let steps = history.state?.steps || 0;   // kept by a reload, like the entries themselves
+let stepTimer = 0;
+let dropping = false;                    // the next popstate is our own history.go()
+
+const page = () => Math.max(0, [...$('dots').children].findIndex((dot) => dot.hasAttribute('aria-current')));
+
+function depth() {
+  if (!$('login').hidden) return 0;
+  return (page() > 0) + (page() === 1 && root !== null) + $('decks').hidden + !$('blackout').hidden;
+}
+
+// Brings the history in line with the screen. Delayed: a scroll passes through other pages.
+function trail() {
+  clearTimeout(stepTimer);
+  stepTimer = setTimeout(() => {
+    if (restoring || dropping) return;
+    const wanted = depth();
+    while (steps < wanted) history.pushState({ steps: ++steps }, '');
+    if (steps > wanted) { dropping = true; history.go(wanted - steps); }
+  }, 200);
+}
+
+// One step up, in the order depth() counts.
+async function stepBack() {
+  const dialog = document.querySelector('dialog[open]');
+  if (dialog) dialog.close();
+  else if (!$('blackout').hidden) actions.light();
+  else if ($('decks').hidden) await run(actions.stop);
+  else if (page() === 1 && root !== null) { root = null; keepPlace({ root }); renderDecks(); }
+  else if (page() > 0) goTo(0);
+}
+
+window.addEventListener('popstate', async (event) => {
+  const before = steps;
+  steps = event.state?.steps || 0;
+  if (dropping) dropping = false;
+  else if (steps < before) await stepBack();   // "forward" is only undone by trail()
+  trail();   // also puts the entry back if the step could not be taken (busy)
+});
 
 const startHint = () => voice.ready ? t(voice.awake ? 'micStart' : 'micTap') : '';
 const startListening = () => voice.start().catch((error) => {
@@ -881,10 +924,12 @@ const actions = {
   dark() {
     $('blackout').hidden = false;
     document.documentElement.requestFullscreen?.().catch(() => {});  // only allowed after a tap
+    trail();
   },
   light() {
     $('blackout').hidden = true;
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    trail();
   },
   async resumeDeck() {
     const id = Number(localStorage.getItem('deck'));
@@ -1042,6 +1087,7 @@ function renderDecks() {
     row.append(name, span(deck.new, 'new'), span(deck.learn, 'learn'), span(deck.review, 'due'));
     $('deckList').append(row);
   });
+  trail();
 }
 
 // The way back up. Long paths keep only the start, the parent and the current deck.
@@ -1079,6 +1125,7 @@ function markDot(page) {
   [...$('dots').children].forEach((dot, i) => {
     if (i === page) dot.setAttribute('aria-current', 'page'); else dot.removeAttribute('aria-current');
   });
+  trail();
 }
 
 async function showDecks(quiet) {
@@ -1226,6 +1273,7 @@ async function comeBack() {
   } finally {
     restoring = false;
     keepPlace({ view: views.find((name) => !$(name).hidden), page: was.page || 0 });
+    trail();
   }
   await offerVoiceSetup();
 }
