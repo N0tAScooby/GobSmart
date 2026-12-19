@@ -248,10 +248,12 @@ ein Vosk-Modell im `Dockerfile`, `PHRASES` und `MESSAGES` in
 
 ## Stand
 
-Junges Projekt, auf einem Rechner im Einsatz. Sprachbefehle sind mit
-synthetischer Sprache getestet, der Sync gegen Ankis eigenen Sync-Server. Der
-Betrieb auf einem öffentlichen Server und die Nutzung auf Handys sind noch nicht
-getestet. Ein Browser erlaubt das Mikrofon nur auf `localhost` oder über HTTPS.
+Ein persönliches Projekt. Sprachbefehle, ein öffentlicher
+Server und ein Handy sind getestet, der Sync gegen Ankis eigenen Sync-Server.
+Ein Browser erlaubt das Mikrofon nur auf `localhost` oder über HTTPS.
+
+Pull Requests sind sehr willkommen, besonders Korrekturen für Fehler, die bei
+den Stapeln anderer auftreten, und weitere Sprachen.
 
 ```sh
 docker compose --project-directory . -f deploy/test.yaml run --rm --build test

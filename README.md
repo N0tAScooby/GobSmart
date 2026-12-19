@@ -234,10 +234,12 @@ and the language menu in `app/web/index.html`.
 
 ## Status
 
-Young project, used on one machine. Voice commands are tested with synthetic
-speech, sync against Anki's own sync server. Running it on a public server, and
-use on phones, are not tested yet. A browser only allows the microphone on
-`localhost` or over HTTPS.
+A personal project, in real use. Voice commands, a public server and a phone are
+tested, sync against Anki's own sync server. A browser only allows the
+microphone on `localhost` or over HTTPS.
+
+Pull requests are greatly appreciated, especially fixes for bugs that show up
+with other people's decks, and supporting more languages.
 
 ```sh
 docker compose --project-directory . -f deploy/test.yaml run --rm --build test

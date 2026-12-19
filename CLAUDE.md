@@ -59,6 +59,7 @@ a requirement, add it here in the same turn.
   then "Smart" on a tilted white card (Lilita One, outlined in `app/web/logo.svg`). Icon: the
   blue rating ring around the mouth (`app/web/icon.svg`). Blues only, no rainbow lettering.
 - Push to GitHub only when asked.
+- Voice commands, running on a public server and use on a phone are tested
 - `.github/workflows/images.yml` publishes app, web, piper and pocket images on ghcr.io
   (`deploy/*.yaml` name them). Only voices that may be redistributed and used commercially, the base
   voice they were fine-tuned from included: see `LICENSING.md` before adding one.
