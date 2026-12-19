@@ -1,0 +1,8 @@
+GobSmart web image
+
+GobSmart: AGPL-3.0-or-later. Source: https://github.com/N0tAScooby/GobSmart
+vosk-browser 0.0.8 and the Vosk small German and English (US) models: Apache-2.0 (/licenses/Apache-2.0.txt),
+  https://github.com/ccoreilly/vosk-browser and https://alphacephei.com/vosk/models
+KaTeX: MIT (/srv/web/vendor/LICENSE-katex.txt), https://katex.org
+Lilita One: SIL Open Font License (/srv/web/fonts/OFL.txt). Icons: Lucide, ISC and MIT (/srv/web/LICENSE-lucide.txt), https://lucide.dev
+Caddy: Apache-2.0, https://caddyserver.com

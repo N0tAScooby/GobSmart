@@ -1,0 +1,13 @@
+GobSmart local speech image (Pocket TTS)
+
+pocket-tts (code): MIT, https://github.com/kyutai-labs/pocket-tts
+Model weights: Kyutai Pocket TTS, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), unchanged,
+  https://huggingface.co/kyutai/pocket-tts-without-voice-cloning
+Voices:
+  alba      CC BY 4.0, Alba MacKenna, https://huggingface.co/kyutai/tts-voices (alba-mackenna)
+  anna, charles, george  CC BY 4.0, VCTK corpus (University of Edinburgh), recordings enhanced by Kyutai,
+            https://datashare.ed.ac.uk/handle/10283/3443
+  lola      from Mozilla Common Voice (CC0), published by Kyutai with Pocket TTS
+  juergen   published by Kyutai with Pocket TTS (model repository, CC BY 4.0)
+Kyutai's terms forbid impersonating or cloning a voice without consent, deception, and unlawful content.
+PyTorch: BSD-3-Clause. Each Python package carries its own licence in its dist-info folder.

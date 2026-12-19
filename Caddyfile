@@ -1,0 +1,39 @@
+{
+	admin off
+}
+
+{$SITE_ADDRESS} {
+	@compressible not path /api/transfer/*   # audio archives are already compressed
+	encode @compressible gzip
+	header {
+		-Server
+		Strict-Transport-Security "max-age=31536000"
+		Permissions-Policy "microphone=(self), screen-wake-lock=(self), camera=(), geolocation=(), payment=(), usb=()"
+		Cross-Origin-Opener-Policy same-origin
+		X-Frame-Options DENY
+		Content-Security-Policy "default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval' 'unsafe-eval'; worker-src 'self' blob:; connect-src 'self' blob: data:; media-src 'self' blob: data:; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'self'"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		Cache-Control no-cache
+	}
+	# Request body limits nest, so each route sets its own: only an audio archive may be large.
+	handle /api/transfer/import {
+		request_body {
+			max_size 8GB
+		}
+		reverse_proxy {$APP_UPSTREAM:app:8000}
+	}
+	handle /api/* {
+		request_body {
+			max_size 1MB
+		}
+		reverse_proxy {$APP_UPSTREAM:app:8000}
+	}
+	handle {
+		request_body {
+			max_size 1MB
+		}
+		root * /srv/web
+		file_server
+	}
+}

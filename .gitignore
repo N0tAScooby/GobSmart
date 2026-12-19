@@ -1,0 +1,26 @@
+# personal Anki data: never commit
+*.colpkg
+*.apkg
+*.anki2
+*.anki21
+*.anki21b
+*.anki2-*
+data/
+
+# secrets and local tooling
+.env
+.env.*
+!.env.example
+__pycache__/
+.venv/
+node_modules/
+
+# downloaded shared decks: personal use only, never commit or publish
+test_decks/
+
+# demo build output and the downloaded speech recogniser
+_site/
+demo/cache/
+
+# The deployment file you copied from deploy/ (see docs/cookbook)
+/compose.yaml

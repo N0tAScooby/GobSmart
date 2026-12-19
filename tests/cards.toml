@@ -1,0 +1,45 @@
+# Which fields are spoken, and in which language. First matching note type wins.
+# `match` is a shell-style pattern. `cards` lists one entry per card template.
+# Note types that match nothing are skipped. Cloze notes need no entry.
+
+# Decks that are never asked by voice, for example ["My::Picture::Deck*"].
+exclude_decks = []
+
+[[notetype]]
+match = "Vocabulary with hint"
+cards = [
+  { question = ["Deutsch"], answer = ["Spanisch"] },
+  { question = ["Spanisch"], answer = ["Deutsch"] },
+]
+lang = { Spanisch = "es", Beispiel = "es" }
+audio = { Spanisch = "AudioS" }           # play the card's own recording if it has one
+optional_images = ["BildD", "BildS"]      # decorative: the card works without them
+example = ["Beispiel"]
+stop_at = ["Anm."]                         # notes after this marker are not read
+
+[[notetype]]
+match = "Spanish word list"
+cards = [{ question = ["Word"], answer = ["Definition"] }]
+example = ["Spanish", "English"]          # read only on "Befehl beispiel"
+lang = { Word = "es", Spanish = "es", English = "en", Definition = "en" }
+
+[[notetype]]
+match = "Basic with description"
+cards = [{ question = ["Front (Question)"], answer = ["Back (Answer)", "Back (Optional description)"] }]
+
+# Basic, Basic_, "Basic (and reversed card)+" ...
+[[notetype]]
+match = "*Basic*"
+cards = [
+  { question = ["Front"], answer = ["Back"] },
+  { question = ["Back"], answer = ["Front"] },
+]
+
+[[notetype]]
+match = "Practice"
+cards = [{ question = ["Front"], answer = ["Back"] }]
+
+# Per deck: default language, or per field. Later entries override earlier ones.
+[[deck]]
+match = "Courses::Spanish A1*"
+fields = { Front = "es" }

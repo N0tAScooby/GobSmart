@@ -1,0 +1,17 @@
+*
+!app
+!tests
+!Dockerfile
+!Caddyfile
+**/__pycache__
+!piper
+!pocket
+!deploy
+!docs
+!README.md
+!README.de.md
+!LICENSE
+!NOTICE.app
+!NOTICE.web
+!LICENSING.md
+!CONTRIBUTING.md

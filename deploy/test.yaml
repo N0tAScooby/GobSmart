@@ -1,0 +1,9 @@
+# The tests, in a container with no network. From the repository folder:
+#   docker compose --project-directory . -f deploy/test.yaml run --rm --build test
+name: gobsmart-test   # its own project: nothing here can touch a running stack
+
+services:
+  test:
+    build: {context: ., target: test}
+    image: gobsmart-test
+    network_mode: none   # the tests bring their own servers

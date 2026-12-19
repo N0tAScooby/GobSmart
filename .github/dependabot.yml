@@ -1,0 +1,24 @@
+version: 2
+updates:
+  - package-ecosystem: docker       # base images, pinned by digest
+    directory: /
+    schedule: {interval: weekly}
+  - package-ecosystem: docker-compose   # images in the deployment files (Ollama)
+    directory: /deploy
+    schedule: {interval: weekly}
+  - package-ecosystem: docker
+    directory: /piper
+    schedule: {interval: weekly}
+    ignore:   # their wheels (onnxruntime, pocket-tts) do not exist for Python 3.13 and later yet
+      - {dependency-name: python, versions: [">=3.13"]}
+  - package-ecosystem: docker
+    directory: /pocket
+    schedule: {interval: weekly}
+    ignore:   # their wheels (onnxruntime, pocket-tts) do not exist for Python 3.13 and later yet
+      - {dependency-name: python, versions: [">=3.13"]}
+  - package-ecosystem: pip
+    directory: /app
+    schedule: {interval: weekly}
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: {interval: weekly}
