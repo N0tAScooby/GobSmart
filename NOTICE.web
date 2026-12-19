@@ -6,3 +6,6 @@ vosk-browser 0.0.8 and the Vosk small German and English (US) models: Apache-2.0
 KaTeX: MIT (/srv/web/vendor/LICENSE-katex.txt), https://katex.org
 Lilita One: SIL Open Font License (/srv/web/fonts/OFL.txt). Icons: Lucide, ISC and MIT (/srv/web/LICENSE-lucide.txt), https://lucide.dev
 Caddy: Apache-2.0, https://caddyserver.com
+Spoken notices (/srv/web/sounds), made with Kyutai Pocket TTS, CC BY 4.0: voices juergen (Kyutai) and
+  anna (VCTK corpus, University of Edinburgh, recordings enhanced by Kyutai),
+  https://creativecommons.org/licenses/by/4.0/

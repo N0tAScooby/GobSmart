@@ -16,7 +16,7 @@ from .sync import SyncError
 
 log = logging.getLogger("gobsmart.anki")
 
-METHODS = {"decks", "queue", "upcoming", "waiting", "card", "sample", "answer", "intervals", "undo",
+METHODS = {"decks", "queue", "upcoming", "waiting", "card_decks", "card", "sample", "answer", "intervals", "undo",
            "history", "day_ends",
            "sync_status", "sync_login", "sync_logout", "sync", "full_download"}
 

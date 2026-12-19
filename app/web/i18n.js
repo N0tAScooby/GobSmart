@@ -2,7 +2,7 @@
 const STRINGS = {
   de: {
     apiKey: 'API key', signIn: 'Anmelden', decks: 'Stapel', settings: 'Einstellungen', signOut: 'Abmelden', sourceCode: 'Quellcode (AGPL-3.0)',
-    random: 'Zufällig aus allen Stapeln', deck: 'Stapel', new: 'Neu', learn: 'Lernen', due: 'Fällig',
+    random: 'Zufällig aus allen Stapeln', grouped: 'Zufällig, Stapel für Stapel: „Befehl nach Stapel“', groupedShort: 'Zufällig, Stapel für Stapel', deck: 'Stapel', new: 'Neu', learn: 'Lernen', due: 'Fällig',
     skippedCards: 'Heute übersprungen', flag: 'Markieren', flaggedCards: 'Markiert', flaggedHint: 'Zum Korrigieren die Nummer in Ankis Kartenverwaltung suchen.', removeFlag: 'Markierung entfernen', noFlagged: 'Keine markierten Karten',
     back: 'Zurück', skippedTitle: 'Heute übersprungen',
     settingsHint: 'Bevorzugte Stimmen, die beste zuerst. Gibt es eine Aufnahme nur in einer anderen Stimme, wird diese gespielt. Ist Erzeugen beim Lernen erlaubt, kann stattdessen die bevorzugte Stimme erzeugt werden.',
@@ -25,7 +25,7 @@ const STRINGS = {
     voiceSetupText: 'Damit „Befehl …“ von Anfang an klappt, lädt dein Gerät jetzt einmalig die Spracherkennung (etwa 45 MB, am besten im WLAN) und fragt nach dem Mikrofon. Die Sprache bleibt auf dem Gerät.',
     micTap: 'Einmal tippen, dann startet „Befehl zufällig“ eine Runde',
     noMic: 'Kein Mikrofon: ', left: 'Ausgelassen: ', noCard: 'Keine sprechbare Karte mehr fällig. Ausgelassene Karten bleiben in Anki fällig.',
-    stale: 'Karte war schon bewertet: neu geladen.', undone: 'Letzte Bewertung zurückgenommen', nothing: 'Nichts zum Zurücknehmen',
+    stale: 'Karte war schon bewertet: neu geladen.', undone: 'Zurückgenommen', noClip: 'Für diese Karte gibt es kein Audio.', nothing: 'Nichts zum Zurücknehmen',
     askAgain: 'wieder fragen', noSkipped: 'Heute nichts übersprungen', expand: 'Aufklappen', collapse: 'Zuklappen',
     continueWith: 'Weiter mit ', noCollection: 'Noch keine Sammlung: in den Einstellungen bei AnkiWeb anmelden.',
     cancelling: 'Wird abgebrochen: die laufenden Aufnahmen werden noch fertig …',
@@ -72,7 +72,7 @@ const STRINGS = {
   },
   en: {
     apiKey: 'API key', signIn: 'Sign in', decks: 'Decks', settings: 'Settings', signOut: 'Sign out', sourceCode: 'Source code (AGPL-3.0)',
-    random: 'Random from all decks', deck: 'Deck', new: 'New', learn: 'Learn', due: 'Due',
+    random: 'Random from all decks', grouped: 'Random, deck by deck: “Command by deck”', groupedShort: 'Random, deck by deck', deck: 'Deck', new: 'New', learn: 'Learn', due: 'Due',
     skippedCards: 'Skipped today', flag: 'Flag', flaggedCards: 'Flagged', flaggedHint: 'To fix a card, search for its number in Anki’s card browser.', removeFlag: 'remove flag', noFlagged: 'No flagged cards',
     back: 'Back', skippedTitle: 'Skipped today',
     settingsHint: 'Preferred voices, best first. A clip that exists only in another voice is played. If making audio during reviews is allowed, a preferred voice may be made instead.',
@@ -95,7 +95,7 @@ const STRINGS = {
     voiceSetupText: 'So that “Command …” works from the first card, your device now loads speech recognition (about 40 MB, best on Wi-Fi) and asks for the microphone. Your voice stays on the device.',
     micTap: 'Tap once, then “Command random” starts a session',
     noMic: 'No microphone: ', left: 'Left out: ', noCard: 'No speakable card is due. Cards left out stay due in Anki.',
-    stale: 'That card was already rated: reloaded.', undone: 'Last rating undone', nothing: 'Nothing to undo',
+    stale: 'That card was already rated: reloaded.', undone: 'Undone', noClip: 'There is no audio for this card.', nothing: 'Nothing to undo',
     askAgain: 'ask again', noSkipped: 'Nothing skipped today', expand: 'Expand', collapse: 'Collapse',
     continueWith: 'Continue with ', noCollection: 'No collection yet: sign in to AnkiWeb in the settings.',
     cancelling: 'Cancelling: finishing the clips already being made …',

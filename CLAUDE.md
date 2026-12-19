@@ -19,6 +19,22 @@ a requirement, add it here in the same turn.
 - The only example use named anywhere is studying during chores at home.
 - **Flag** („Befehl markieren“ / "Command flag") notes a card that sounds or is wrong. GobSmart's own
   mark, not an Anki flag; listed under the decks with the card's id to find it in Anki.
+- **Undo** steps back through ratings and skips, newest first, also after a sync and after a new
+  session, so a wrongly rated card can be corrected (the list is lost when the stack restarts). The sync 3 minutes after reviewing stays;
+  an undo after it is synced again.
+- A card with no audio says so in a clip shipped with the app (`app/web/sounds`), never silence.
+- A spoken command interrupts the app while it reads a card (prefix required then, and high
+  recogniser confidence, so its own voice is not taken for a command). Its short messages and the
+  help are not listened to.
+- The microphone keeps echo cancellation, noise suppression and gain control: it works in a loud
+  kitchen. On Android that means call volume; the owner accepts that (media volume needs all three off).
+- A spoken rating is confirmed aloud („Drücke gut!“ / "Pressing good!"), so a misheard one is noticed.
+- Two random modes: truly mixed ("Command random" / „Befehl zufällig“) and deck by deck, which
+  finishes a deck before the next ("Command by deck" / „Befehl nach Stapel“): fewer context switches.
+- Deck names are read in their own language (`deckname.py`: the rewrite model is asked once for all
+  names; without it clear signs decide, else the interface language).
+- The "no audio" notice and the rating confirmations are pre-generated clips in `app/web/sounds`.
+- Shipped clips use the owner's voices: Pocket TTS Jürgen (German) and Anna (English).
 - **Skip is for today only**, never for good: the card is back after Anki's rollover hour. It is
   GobSmart's own mark, not Anki's suspend (nothing in Anki changes), and audio is still made for it.
 - Skip cards that need looking at a picture. Language decks: read words, not
@@ -81,7 +97,10 @@ a requirement, add it here in the same turn.
 - Planning notes (TODO.md and the like) stay local: never commit them. Only CLAUDE.md is published.
 - Published commits, tags and files name the owner only by the GitHub handle N0tAScooby, never
   by real name. The repository is `N0tAScooby/GobSmart`.
-- Tests use neutral deck and note type names, not those of the owner's collection.
+- **Never use the owner's specific deck information** (distinctive deck names, the deck tree, note
+  types, card content) in anything in the repository: code, comments, word lists, tests, docs, the
+  demo, commit messages or this file. Generic names any student might have ("Mathe 1") are fine.
+  Reading the collection to find a bug is fine; nothing distinctive read from it gets published.
 - Gamification is wanted, including a review heatmap like Anki's heatmap add-on.
 - Design: the owner likes the command dial and the large "across the room" type;
   decks are a second screen reached by swiping, and they nest deeply. The

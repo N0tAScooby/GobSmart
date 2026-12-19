@@ -109,7 +109,9 @@ and press **Download from AnkiWeb**. Pick a deck and start talking. The
 ## Voice commands
 
 Every voice command starts with "Command", for example "Command show". Feel free
-to say your answer out loud: without "Command" in front, nothing happens.
+to say your answer out loud: without "Command" in front, nothing happens. A command
+also interrupts the app while it reads a card (its own short messages and the help
+are not interrupted). A spoken rating is said back: "Pressing good!"
 
 | Does | Say "Command …" |
 |---|---|
@@ -117,11 +119,12 @@ to say your answer out loud: without "Command" in front, nothing happens.
 | Rate | again · hard · good · easy |
 | Hear it again, hear the example | repeat · example |
 | A new explanation, every time you ask | explain more |
-| Undo, skip this card for today | undo · skip |
+| Undo (again for the card before), skip this card for today | undo · skip |
 | Flag a card that sounds wrong (again: remove) | flag |
 | Pause, continue, end | pause · continue · stop |
 | Dark screen on, off (or tap) | dark · light |
 | Start a random session from the deck list | random |
+| The same, finishing one deck before the next | by deck |
 | Have the commands read to you | help |
 
 The screen shows what was understood.

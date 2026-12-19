@@ -42,6 +42,9 @@ class RemoteStore:
     def upcoming(self, days):
         return self._call("upcoming", days)
 
+    def card_decks(self, card_ids):   # JSON turns the ids into strings
+        return {int(card): deck for card, deck in self._call("card_decks", list(card_ids)).items()}
+
     def waiting(self, card_ids):
         return set(self._call("waiting", list(card_ids)))
 

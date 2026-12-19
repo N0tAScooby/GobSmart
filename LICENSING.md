@@ -6,7 +6,7 @@ check, not legal advice.
 | Image | What is in it | Terms | May be published |
 |---|---|---|---|
 | `gobsmart-app` | GobSmart, Anki library (AGPL), Python packages (LGPL, BSD, MIT, Apache) | AGPL: source is this repository | yes |
-| `gobsmart-web` | Caddy, vosk-browser and Vosk small models (Apache-2.0), KaTeX (MIT), fonts (OFL) | keep the notices | yes |
+| `gobsmart-web` | Caddy, vosk-browser and Vosk small models (Apache-2.0), KaTeX (MIT), fonts (OFL), a few spoken notices made with Pocket TTS (CC BY 4.0) | keep the notices, credit Kyutai and VCTK | yes |
 | `gobsmart-piper` | piper-tts and espeak-ng (GPL-3.0), eight voices | offer the source (linked in the notice), credit CC BY voices | yes |
 | `gobsmart-pocket` | pocket-tts (MIT), Kyutai weights and voices (CC BY 4.0, CC0) | credit Kyutai, VCTK, Alba MacKenna | yes |
 
@@ -23,6 +23,7 @@ Whether a fine-tuned voice inherits its base's terms is not settled; they are le
 ## Weaker evidence
 
 - `juergen`: no licence of its own is stated; it is published by Kyutai in the Pocket TTS model repository (CC BY 4.0).
+  The German notices in `app/web/sounds` are spoken with it.
 - `es_MX-claude-high`: "apache-2.0" is what the model card says, pointing at a Hugging Face space; the recordings'
   origin is not documented.
 

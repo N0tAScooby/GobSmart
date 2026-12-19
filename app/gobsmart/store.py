@@ -17,6 +17,9 @@ from .sync import Syncing
 
 log = logging.getLogger("gobsmart.anki")
 
+UNDO_DEPTH = 100
+
+
 
 @dataclass
 class CardData:
@@ -56,7 +59,7 @@ class AnkiStore(Syncing):
         self.path = path
         self._col = None
         self._lock = threading.RLock()
-        self._undo_step = None
+        self._rated = []  # what each rating changed, newest last
         self._dirty, self._touched = False, 0.0  # reviews not yet synced
 
     @property
@@ -115,6 +118,14 @@ class AnkiStore(Syncing):
             query = "-is:suspended" if days < 0 else f"-is:suspended prop:due<={int(days)}"
             ids += self.col.find_cards(query)
             return list(dict.fromkeys(ids))
+
+    def card_decks(self, card_ids) -> dict:
+        """{card id: name of the deck it belongs to}."""
+        with self._lock:
+            ids = ",".join(str(int(c)) for c in card_ids) or "0"
+            rows = self.col.db.all(f"select id, case when odid > 0 then odid else did end from cards where id in ({ids})")
+            names = {did: self.col.decks.name(did) for did in {row[1] for row in rows}}
+            return {card_id: names[did] for card_id, did in rows}
 
     def waiting(self, card_ids) -> set:
         """Learning cards whose next step is not due yet."""
@@ -200,8 +211,10 @@ class AnkiStore(Syncing):
             raise ValueError("rating must be 1-4")
         with self._lock:
             # Anki would accept a rating for any card once its queue is dropped.
-            if card_id not in self.queue(deck_id)[0] or self._get(card_id).reps != reps:
+            queued = self.queue(deck_id)[0]
+            if card_id not in queued or self._get(card_id).reps != reps:
                 raise Stale("This card was already rated or is no longer due.")
+            before, tags = self._snapshot(card_id)
             try:
                 self._answer(card_id, rating, think_ms)
             except InvalidInput as error:
@@ -212,8 +225,32 @@ class AnkiStore(Syncing):
                 self.col.close()
                 self.col.reopen()
                 self._answer(card_id, rating, think_ms)
-            self._undo_step = self.col.undo_status().last_step
+            after = self._snapshot(card_id)[0]
+            self._rated.append({
+                "card": card_id, "tags": tags, "day": self.col.sched.today,
+                "log": self.col.db.scalar("select max(id) from revlog where cid = ?", card_id),
+                # the card and any sibling the answer touched (buried), as they were and became
+                "cards": {c: (before[c], after[c]) for c in before if before[c] != after[c]},
+            })
+            del self._rated[:-UNDO_DEPTH]
             self._dirty, self._touched = True, time.monotonic()
+
+    def _snapshot(self, card_id: int):
+        """Every card of this card's note as stored, and the note's tags."""
+        note = self._get(card_id).note()
+        return {c: self.col._backend.get_card(c) for c in note.card_ids()}, list(note.tags)
+
+    def _unchanged(self, card_id: int, expected) -> bool:
+        """Still as our rating left it: not reviewed or edited elsewhere since. A sync alone only
+        changes the update number."""
+        try:
+            now = self.col._backend.get_card(card_id)
+        except Exception:  # deleted meanwhile
+            return False
+        then = type(now)()
+        then.CopyFrom(expected)
+        now.usn = then.usn = 0
+        return now == then
 
     def _answer(self, card_id: int, rating: int, think_ms: int):
         card = self._get(card_id)
@@ -230,14 +267,34 @@ class AnkiStore(Syncing):
             # Anki wraps numbers in invisible direction marks; drop them.
             return [t.replace("\u2068", "").replace("\u2069", "") for t in self.col.sched.describe_next_states(states)]
 
-    def undo(self) -> bool:
-        """Undo the last rating made through this store, and nothing else."""
+    def undo(self) -> int | None:
+        """Take back the newest rating made through this store, and nothing else. Its card id.
+
+        Anki's own undo ends with a sync, so the cards are put back as they were. That is an ordinary
+        change, which the next sync carries to the account."""
         with self._lock:
-            if self._undo_step is None or self.col.undo_status().last_step != self._undo_step:
-                return False
-            self.col.undo()
-            self._undo_step = None
-            # The in-memory queue may not know the restored card. Rebuild it.
-            self.col.close()
-            self.col.reopen()
-            return True
+            while self._rated:
+                rating = self._rated.pop()
+                card_id, cards = rating["card"], rating["cards"]
+                if card_id not in cards or not self._unchanged(card_id, cards[card_id][1]):
+                    log.warning("Card %d was changed elsewhere since it was rated: left as it is", card_id)
+                    continue
+                restore = [before for c, (before, after) in cards.items() if self._unchanged(c, after)]
+                self.col._backend.update_cards(cards=restore, skip_undo_entry=True)
+                note = self._get(card_id).note()
+                if note.tags != rating["tags"]:  # "leech"
+                    note.tags = rating["tags"]
+                    self.col.update_note(note, skip_undo_entry=True)
+                # A review that was never sent leaves the log. One that was stays: removing it here
+                # would only make the two collections disagree.
+                self.col.db.execute("delete from revlog where id = ? and usn = -1", rating["log"])
+                if rating["day"] == self.col.sched.today:  # give the daily limit its card back
+                    before = cards[card_id][0]
+                    self.col._backend.update_stats(
+                        deck_id=before.deck_id, new_delta=-int(before.queue == 0),
+                        review_delta=-int(before.queue == 2), millisecond_delta=0)
+                self.col.close()  # the built queue does not know the restored card
+                self.col.reopen()
+                self._dirty, self._touched = True, time.monotonic()
+                return card_id
+            return None

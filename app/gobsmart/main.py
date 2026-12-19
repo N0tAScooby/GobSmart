@@ -1,4 +1,5 @@
 import collections
+import contextlib
 import dataclasses
 import hashlib
 import hmac
@@ -16,6 +17,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
+from .deckname import DeckNames
 from .cards import Part, Rules, Skip, clean
 from .config import Settings, load_token
 from . import logs, prices
@@ -95,6 +97,7 @@ class SessionBody(BaseModel):
     deck_id: int | None = None
     random: bool = False  # due cards of all decks, in shuffled order
     sync: bool = True  # false: the client has just synced
+    grouped: bool = False  # random, but one deck after the other
 
 
 class AnswerBody(BaseModel):
@@ -165,6 +168,7 @@ def create_app(settings: Settings | None = None, speech: Speech | None = None,
     rules = Rules(settings.cards_config, settings.data_dir / "cards.toml")
     speech = speech or Speech(settings)
     detector = Detector(store)
+    decknames = DeckNames(settings, state)
     rewriter = rewriter or Rewriter(settings, state)
     settings.choices.update(state.choices())
     settings.ui_lang = settings.choices.pop("ui_lang", settings.ui_lang)
@@ -173,7 +177,7 @@ def create_app(settings: Settings | None = None, speech: Speech | None = None,
              settings.choice("rewrite"), settings.choice("explain"), dict(settings.choices) or "none")
     audio_index: dict = {}  # audio id -> ("tts", text, lang) or ("media", file name)
     # Kept on disk too: a restart must not end a review in progress.
-    session = {"deck_id": None, "random": False, "seed": "", "deck_of": {}, **state.session()}
+    session = {"deck_id": None, "random": False, "seed": "", "deck_of": {}, "done": [], "grouped": False, "current": "", **state.session()}
     failures = collections.defaultdict(collections.deque)
 
     def authorize(request: Request):
@@ -189,7 +193,13 @@ def create_app(settings: Settings | None = None, speech: Speech | None = None,
             log.warning("Refused %s: wrong or missing API key", request.url.path)
             raise HTTPException(401, "Wrong or missing API key")
 
-    app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, dependencies=[Depends(authorize)])
+    @contextlib.asynccontextmanager
+    async def lifespan(app):
+        yield
+        ahead.shutdown(cancel_futures=True)   # the look-ahead must not touch a closed collection
+
+    app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, dependencies=[Depends(authorize)],
+                  lifespan=lifespan)
     app.state.store = store
 
     @app.exception_handler(NotFound)
@@ -282,21 +292,37 @@ def create_app(settings: Settings | None = None, speech: Speech | None = None,
                 for piece in segments(p.text, p.lang, speech.available)]
 
     def title_part(deck: str):
-        return Part(deck_title(deck.split("::")[-1], settings.ui_lang), settings.ui_lang)
+        name = deck.split("::")[-1]
+        lang = decknames.language(name)
+        if not speech.available(lang):
+            lang = settings.ui_lang
+        return Part(deck_title(name, lang), lang)
+
+    def leaf_names() -> list:
+        return list(dict.fromkeys(deck["name"].split("::")[-1] for deck in store.decks()))
 
     def extras():
-        titles = dict.fromkeys(deck["name"].split("::")[-1] for deck in store.decks())
-        spoken_titles = [deck_title(title, settings.ui_lang) for title in titles]
-        return [(text, settings.ui_lang) for text in [*PHRASES[settings.ui_lang].values(), *spoken_titles]]
+        titles = [title_part(name) for name in leaf_names()]
+        return [(text, settings.ui_lang) for text in PHRASES[settings.ui_lang].values()] + \
+            [(title.text, title.lang) for title in titles]
 
-    pregen = Pregen(settings, store, state, speech, prepare, extras, try_sync)
+    pregen = Pregen(settings, store, state, speech, prepare, extras, try_sync,
+                    before_making=lambda: decknames.learn(leaf_names()))
     pregen.start_schedule()
 
     def shuffled(card_ids) -> list:
         """Stable for the session, so undo brings the same card back."""
-        order = sorted(card_ids, key=lambda c: hashlib.sha256(f"{session['seed']}:{c}".encode()).digest())
+        def chance(value):
+            return hashlib.sha256(f"{session['seed']}:{value}".encode()).digest()
+
+        order = sorted(card_ids, key=chance)
         later = store.waiting(order)  # just rated "again": not straight back
-        order.sort(key=lambda c: c in later)
+        if not session["grouped"]:
+            order.sort(key=lambda c: c in later)
+            return order
+        # One deck after the other: the one being asked stays first until nothing in it is ready.
+        deck = store.card_decks(order)
+        order.sort(key=lambda c: (c in later, deck[c] != session["current"], chance(deck[c])))
         return order
 
     def due():
@@ -337,8 +363,19 @@ def create_app(settings: Settings | None = None, speech: Speech | None = None,
 
     coming: list = []   # the card ids after the one being asked, for the browser to fetch ahead
 
-    def next_card() -> dict:
+    def save_session():
+        state.save_session({k: session[k] for k in ("deck_id", "random", "seed", "done", "grouped", "current")})
+
+    def done(kind: str, card_id: int):
+        """Remember a rating or skip, for "undo"."""
+        session["done"] = [*session["done"], [kind, card_id]][-100:]
+        save_session()
+
+    def next_card(first: int | None = None) -> dict:
+        """The next card to ask. `first`: a card just brought back, shown before the others."""
         card_ids, counts, session["deck_of"] = due()
+        if first in card_ids:
+            card_ids = [first, *(c for c in card_ids if c != first)]
         skipped = state.skipped()
         reasons = collections.Counter()
         for position, card_id in enumerate(card_ids):
@@ -352,6 +389,9 @@ def create_app(settings: Settings | None = None, speech: Speech | None = None,
                 log.debug("Card %d left out: %s", card_id, spoken.reason)
                 continue
             coming[:] = card_ids[position + 1:]
+            if session["current"] != data.deck:
+                session["current"] = data.deck
+                save_session()
             ahead.submit(look_ahead, [c for c in card_ids[position + 1:position + 4] if c not in skipped])
             return {
                 "card": {
@@ -643,9 +683,13 @@ def create_app(settings: Settings | None = None, speech: Speech | None = None,
             store.queue(body.deck_id, limit=1)  # rejects unknown decks
         if body.sync:
             try_sync()
-        session.update(deck_id=body.deck_id, random=body.random, seed=secrets.token_hex(8))
-        state.save_session({k: session[k] for k in ("deck_id", "random", "seed")})
-        log.info("Session: %s, deck %s", "random" if body.random else "in order", body.deck_id or "all")
+        if settings.live_generation and decknames.unknown(names := leaf_names()):
+            # On its own thread: neither the session nor the look-ahead waits for the model.
+            threading.Thread(target=decknames.learn, args=(names,), daemon=True).start()
+        session.update(deck_id=body.deck_id, random=body.random, seed=secrets.token_hex(8),
+                       grouped=body.random and body.grouped, current="")
+        save_session()
+        log.info("Session: %s, deck %s", ("random by deck" if body.grouped else "random") if body.random else "in order", body.deck_id or "all")
         return next_card()
 
     @app.get("/api/session/next")
@@ -705,7 +749,8 @@ def create_app(settings: Settings | None = None, speech: Speech | None = None,
         try:
             content, media_type = speech.joined(item[1]) if item[0] == "joined" else speech.audio(*item[1:])
         except SpeechError as error:
-            raise HTTPException(502, str(error)) from error
+            # Not 502: the browser takes that for a restarting server and keeps trying, in silence.
+            raise HTTPException(424, str(error)) from error
         return Response(content, media_type=media_type)
 
     @app.post("/api/answer")
@@ -719,12 +764,30 @@ def create_app(settings: Settings | None = None, speech: Speech | None = None,
                     raise Stale("This card was already rated or is no longer due.")
                 store.answer(deck_id, body.card_id, body.reps, body.rating, body.think_ms)
                 state.record(body.request_id, body.card_id)
+                done("rate", body.card_id)
                 log.info("Card %d rated %d", body.card_id, body.rating)
         return next_card()
 
     @app.post("/api/undo")
     def undo():
-        return {"undone": store.undo(), **next_card()}
+        """Take back the newest rating or skip; asked again, the one before it."""
+        with store._lock:
+            while session["done"]:
+                kind, card_id = session["done"].pop()
+                if kind == "skip":
+                    if card_id not in state.skipped():  # taken back from the list already
+                        continue
+                    state.unskip(card_id)
+                else:
+                    card_id = store.undo()
+                    if card_id is None:  # nothing left that can be taken back
+                        session["done"] = []
+                        break
+                save_session()
+                log.info("Undone: %s of card %d", kind, card_id)
+                return {"undone": True, "rated": kind == "rate", **next_card(first=card_id)}
+            save_session()
+            return {"undone": False, "rated": False, **next_card()}
 
     def label_of(card_id: int) -> str:
         """The question's first words, for the lists of skipped and flagged cards."""
@@ -753,6 +816,7 @@ def create_app(settings: Settings | None = None, speech: Speech | None = None,
     def skip(body: SkipBody):
         log.info("Card %d skipped for today", body.card_id)
         state.skip(body.card_id, label_of(body.card_id), store.day_ends(body.tz))
+        done("skip", body.card_id)
         return next_card()
 
     @app.get("/api/skipped")

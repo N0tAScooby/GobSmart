@@ -1,7 +1,7 @@
 import { showText } from './math.js';
 import { changeYear, pickDay, renderStats } from './stats.js';
 import { lang, setLanguage, t, voiceName } from './i18n.js';
-import { Voice, tone } from './voice.js';
+import { Voice, soundsLikeCommand, tone } from './voice.js';
 
 const $ = (id) => document.getElementById(id);
 const views = ['login', 'decks', 'review', 'skippedView', 'flaggedView', 'settingsView'];
@@ -21,7 +21,9 @@ let busy = false;
 let wakeLock = null;
 let phrases = {};          // name -> audio ids of the app's own announcements
 let speaking = false;
+let muted = false;       // what is being said must not be listened to
 let quietUntil = 0;
+let duckTimer = 0;
 let explaining = false;  // one explanation is being written
 let lastSpoken = null;   // what "wiederholen" repeats
 let announcedDeck = '';   // the deck name is said when it changes
@@ -205,6 +207,7 @@ async function saveWeek() {
 }
 
 function load(id) {
+  if (id.startsWith('sounds/')) return Promise.resolve(id);   // shipped with the app
   if (!blobs.has(id)) {
     const promise = saved(id).catch(() => null)
       .then((blob) => blob || api('audio/' + id).then((r) => r.blob())).then((b) => URL.createObjectURL(b));
@@ -223,21 +226,49 @@ function fetchAhead() {
   }).catch(() => {});   // only a head start
 }
 
-function stopAudio() { playback += 1; player.pause(); speaking = false; }
+function unduck() { clearTimeout(duckTimer); player.volume = 1; }
+// "Befehl" was heard over the app's voice: turn it down so the command comes through.
+// (iPhones ignore the volume.)
+function duck() {
+  unduck();
+  player.volume = .2;
+  duckTimer = setTimeout(unduck, 3000);
+}
+function stopAudio() { playback += 1; player.pause(); unduck(); speaking = muted = false; }
 
-// `beep` marks "now listening" after a card side was read.
+// `beep` marks "now listening" after a card side was read. A card's part (it has text) without
+// audio is announced, so that a missing clip is never just silence.
 async function speak(parts, beep = true, onPart = () => {}) {
   stopAudio();
   const mine = playback;
   speaking = true;
+  let missing = null;   // why, once a clip could not be played
+  const play = async (url) => {
+    player.src = url;
+    await player.play();
+    await new Promise((resolve) => { player.onended = player.onpause = resolve; });
+  };
   try {
-    for (const [part, id] of parts.flatMap((p, i) => p.audio.map((id) => [i, id]))) {
-      const url = await load(id);
-      if (mine !== playback) return;
-      onPart(part);
-      player.src = url;
-      await player.play();
-      await new Promise((resolve) => { player.onended = player.onpause = resolve; });
+    for (const [index, part] of parts.entries()) {
+      if (!part.audio.length && /[\p{L}\p{N}]/u.test(part.text || '')) missing ??= '';
+      for (const id of part.audio) {
+        try {
+          const url = await load(id);
+          if (mine !== playback) return;
+          onPart(index);
+          muted = Boolean(part.mute) || soundsLikeCommand(part.text || '', lang);
+          await play(url);
+        } catch (error) {
+          if (part.text) missing ??= error.message;   // announcements and titles: no notice
+        }
+        if (mine !== playback) return;
+      }
+    }
+    if (missing !== null) {
+      say(missing ? t('noAudio') + missing.replace(/^\{"detail":"(.*)"\}$/, '$1') : t('noClip'));
+      onPart(parts.length);
+      muted = false;
+      await play(`sounds/noaudio-${lang}.mp3`);   // shipped with the app: needs no voice service
       if (mine !== playback) return;
     }
     if (beep && parts.length) tone('listen');
@@ -246,13 +277,19 @@ async function speak(parts, beep = true, onPart = () => {}) {
     tone('error');
   } finally {
     if (mine === playback) {
-      speaking = false;
+      speaking = muted = false;
       quietUntil = performance.now() + 150;   // let the speaker fall silent
     }
   }
 }
 
-const announce = (name) => speak((phrases[name] ? [{ audio: phrases[name] }] : []), false);
+// The app's own messages are not listened to: they are short, and some sound like commands
+// ("Tagesziel erreicht"), the help most of all.
+// The ratings said back are clips shipped with the app, so they are there without any voice service.
+const announcement = (name) => ({
+  audio: RATINGS.includes(name) ? [`sounds/${name}-${lang}.mp3`] : phrases[name] || [], mute: true,
+});
+const announce = (name) => speak([announcement(name)], false);
 
 // What the recogniser made of the last utterance. It only knows the command words,
 // anything else comes out as "[unk]", shown here as "…".
@@ -280,7 +317,9 @@ const voice = new Voice({
   onPartial: showPartial,
   language: () => lang,
   text: t,
-  deaf: () => speaking || performance.now() < quietUntil,
+  deaf: () => muted,
+  talking: () => speaking || performance.now() < quietUntil,
+  onPrefix: duck,
   onCommand: (command) => handleVoice(command),
   onStatus: (message) => {
     $('micStatus').textContent = message;
@@ -300,7 +339,7 @@ async function keepAwake(on) {
 
 const text = (parts) => parts.map((p) => p.text).join('\n');
 
-// `before` is an announcement to make ahead of the next question.
+// `before` names announcements to make ahead of the next question.
 // `silently`: shown but paused, for coming back after a reload (sound needs a tap).
 function render(state, before, silently = false) {
   const sameCard = card && state.card && card.id === state.card.id;
@@ -346,7 +385,7 @@ function render(state, before, silently = false) {
     const changed = card.deck !== announcedDeck;
     const title = changed ? [{ audio: card.title }] : [];
     announcedDeck = card.deck;
-    const lead = [...(before ? [{ audio: phrases[before] || [] }] : []), ...title];
+    const lead = [...[before].flat().filter(Boolean).map(announcement), ...title];
     if (silently) return;
     if (changed) showDeckChange();
     // The deck screen stays up until the question itself starts.
@@ -354,7 +393,7 @@ function render(state, before, silently = false) {
       .finally(() => { if (card && card.deck === announcedDeck && !speaking) $('deckChange').hidden = true; });
   } else {
     showDone();
-    if (!silently) speak([before, 'done'].filter(Boolean).map((name) => ({ audio: phrases[name] || [] })), false);
+    if (!silently) speak([before, 'done'].flat().filter(Boolean).map(announcement), false);
   }
 }
 
@@ -392,7 +431,10 @@ function buttons() {
   $('pause').querySelector('use').setAttribute('href', `icons.svg#${paused ? 'play' : 'pause'}`);
 }
 
-async function rate(rating) {
+const RATINGS = ['again', 'hard', 'good', 'easy'];
+
+// `spoken`: said by voice, so the rating is said back and a misheard one is noticed.
+async function rate(rating, spoken = false) {
   if (!card || !revealed || paused) return;
   stopAudio();
   try {
@@ -400,7 +442,7 @@ async function rate(rating) {
       request_id: requestId, card_id: card.id, reps: card.reps, rating, think_ms: Math.round(thinkMs),
     });
     const reached = reviewed && ++reviewed.today === reviewed.goal;
-    render(next, reached ? 'goal' : undefined);
+    render(next, [spoken && RATINGS[rating - 1], reached && 'goal']);
     if (reached) say(t('goalReached'));
   } catch (error) {
     if (error.status !== 409) throw error;
@@ -781,6 +823,7 @@ const actions = {
   async explain() {
     if (!card || !revealed || paused || explaining) return tone('error');
     explaining = true;
+    stopAudio();
     tone('ok');   // heard: writing one takes a moment
     const asked = card;
     try {
@@ -794,7 +837,7 @@ const actions = {
       explaining = false;
     }
   },
-  help() { return announce('help'); },
+  help() { announce('help'); },   // not awaited: a command must be able to interrupt it
   repeat() { if (card) speak(lastSpoken || (revealed ? card.answer : card.question)); },
   example() {
     if (!card || !revealed) return tone('error');
@@ -805,7 +848,7 @@ const actions = {
   async undo() {
     stopAudio();
     const state = await json('undo', {});
-    if (state.undone && reviewed) reviewed.today -= 1;
+    if (state.rated && reviewed) reviewed.today -= 1;
     render(state, state.undone ? 'undone' : 'nothing');
     say(t(state.undone ? 'undone' : 'nothing'));
   },
@@ -817,7 +860,7 @@ const actions = {
   pause() {
     paused = !paused;
     buttons();
-    if (paused) return announce('paused');
+    if (paused) { announce('paused'); return; }
     player.src = SILENCE;   // the first tap after a reload is what unlocks sound
     player.play().catch(() => {});
     if (!voice.active) startListening();
@@ -848,7 +891,9 @@ const actions = {
     if (id) await startSession({ deck_id: id });
   },
   random: () => startSession({ random: true }),
+  grouped: () => startSession({ random: true, grouped: true }),
   randomHere: () => startSession(root ? { random: true, deck_id: root } : { random: true }),
+  groupedHere: () => startSession({ random: true, grouped: true, ...(root && { deck_id: root }) }),
   dueOnly() {
     dueOnly = !dueOnly;
     localStorage.setItem('dueOnly', dueOnly ? '1' : '');
@@ -920,7 +965,7 @@ async function startSession(body) {
   keepPlace({ studying });
   const state = await json('session', { ...body, sync: false });
   say('');
-  announcedDeck = '';
+  announcedDeck = allDecks.find((d) => d.id === body.deck_id)?.name || '';   // just picked: not named again
   if (body.deck_id && !body.random) localStorage.setItem('deck', body.deck_id);
   const stats = await json(statsPath).catch(() => null);
   reviewed = stats && { today: stats.today, goal: stats.goal };
@@ -930,8 +975,9 @@ async function startSession(body) {
 
 // Spoken commands arrive here. Each one does what its button does.
 function handleVoice(command) {
-  if (!$('decks').hidden && command === 'random') return run(actions.random, true);
-  if ($('review').hidden || command === 'random') return;
+  const starts = command === 'random' || command === 'grouped';
+  if (!$('decks').hidden && starts) return run(actions[command], true);
+  if ($('review').hidden || starts) return;
   if (paused && !['resume', 'stop', 'dark', 'light', 'help'].includes(command)) return;
   if (['again', 'hard', 'good', 'easy'].includes(command) && !revealed) return tone('error');
   if (command === 'reveal' && revealed) return tone('error');
@@ -941,7 +987,8 @@ function handleVoice(command) {
     if (!paused) return;
     command = 'pause';   // the same toggle
   }
-  run(actions[command], true);
+  const rating = RATINGS.indexOf(command) + 1;
+  run(rating ? () => rate(rating, true) : actions[command], true);
 }
 
 // Which decks are open. Starts from Anki's own state, then remembers your choice.

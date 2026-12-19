@@ -19,3 +19,11 @@ def test_every_button_and_voice_command_has_an_action():
     words = voice[voice.index("const LANGUAGES"):voice.index("export function grammar")]
     commands = set(re.findall(r"(\w+): \['", words)) - {"resume"}
     assert buttons - actions == set() and commands - actions == set()
+
+
+@pytest.mark.skipif(not WEB.is_dir(), reason="web files are not in this image")
+def test_the_spoken_notices_are_shipped_in_every_language():
+    worker = (WEB / "sw.js").read_text()
+    for name, lang in ((n, l) for n in ("noaudio", "again", "hard", "good", "easy") for l in ("de", "en")):
+        clip = f"sounds/{name}-{lang}.mp3"
+        assert (WEB / clip).stat().st_size > 1000 and clip in worker

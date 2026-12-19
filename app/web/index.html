@@ -35,6 +35,7 @@
         </div>
         <p id="openCards"></p>
         <button class="primary sayNow" data-action="random"><span data-i18n="sayNow">Now say:</span><strong data-i18n="sayRandom">“Command random”</strong></button>
+        <button class="chunky wide" data-action="grouped" data-i18n="grouped">Random, deck by deck: “Command by deck”</button>
         <p id="deckMic" class="mic" aria-live="polite"></p>
         <div id="saveRow">
           <button id="saveWeek" class="chip" data-action="saveWeek" data-i18n="saveWeek" hidden>Save audio for the next 7 days</button>
@@ -46,6 +47,7 @@
         <div class="bar"><h1 data-i18n="decks">Decks</h1><button class="chip" id="dueOnly" data-action="dueOnly" aria-pressed="false"></button><button class="icon" data-action="showSettings" aria-label="Settings" data-i18n-label="settings"><svg class="i" aria-hidden="true"><use href="icons.svg#settings"/></svg></button></div>
         <p id="state" aria-live="polite"><span id="deckState"></span><span id="syncState"></span></p>
         <button id="randomHere" class="chunky wide" data-action="randomHere"></button>
+        <button class="chunky wide" data-action="groupedHere" data-i18n="groupedShort">Random, deck by deck</button>
         <button id="resume" class="chunky wide" data-action="resumeDeck" hidden></button>
         <nav id="crumbs"></nav>
         <div class="table">

@@ -12,10 +12,11 @@ log = logging.getLogger("gobsmart.pregen")
 SAMPLE = 400   # cards a dry run looks at: a question before a run needs a quick estimate, not every card
 
 class Pregen:
-    def __init__(self, settings, store, state, speech, prepare, extras=lambda: [], sync=lambda: None):
+    def __init__(self, settings, store, state, speech, prepare, extras=lambda: [], sync=lambda: None, before_making=lambda: None):
         """prepare(card_id) -> list of audio items for a speakable card, else None."""
         self.settings, self.store, self.state, self.speech, self.prepare = settings, store, state, speech, prepare
         self.extras = extras  # phrases and deck titles, so the voice does not change mid-session
+        self.before_making = before_making  # what must be known before those are worded
         self.sync = sync
         self.status = {"running": False}
         self.cancelled = False
@@ -107,6 +108,8 @@ class Pregen:
                 with guard:
                     status["done"] += 1
 
+            if not dry_run:   # the price question must come fast, and before anything is paid for
+                self.before_making()
             collect(self.extras())
             # Phrases and deck titles are all counted, so they are not scaled with the cards.
             fixed = {key: sum(len(t) for t, l in todo if self.speech.free(l, voice(l)) == own)

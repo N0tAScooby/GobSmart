@@ -7,7 +7,7 @@ from datetime import date, datetime, timedelta, timezone
 import httpx
 import pytest
 from anki.collection import Collection
-from conftest import TOKEN
+from conftest import TOKEN, add
 from fastapi.testclient import TestClient
 
 from gobsmart.cli import import_package
@@ -17,7 +17,7 @@ from gobsmart.main import create_app, summarize
 from gobsmart.rewrite import Rewriter
 from gobsmart.state import State
 from gobsmart.store import AnkiStore
-from gobsmart.tts import Speech
+from gobsmart.tts import Speech, SpeechError
 
 
 @pytest.fixture
@@ -307,6 +307,70 @@ def test_random_mode_rates_and_undoes(client):
     assert len(first["intervals"]) == 4
     assert rate(client, first["id"]).status_code == 200
     assert client.post("/api/undo").json()["card"]["id"] == first["id"]
+
+
+@pytest.mark.parametrize("random", [False, True])
+def test_undo_steps_back_through_the_whole_session(client, random):
+    col = client.app.state.store.col
+    for i in range(3):  # several decks: a random round switches between them all the time
+        add(col, col.models.by_name("Basic_"), f"Other {i}", Front=f"Frage {i}", Back="Antwort")
+    body = {"random": True} if random else {"deck_id": col.decks.id_for_name("T")}
+    card = client.post("/api/session", json=body).json()["card"]
+    history = []
+    for i in range(2 if not random else 5):
+        history.append((card["id"], card_row(client, card["id"])))
+        card = rate(client, card["id"], f"request-{i:04}", reps=card["reps"]).json()["card"]
+
+    for card_id, before in reversed(history):
+        undone = client.post("/api/undo").json()
+        assert undone["undone"] and undone["rated"] and undone["card"]["id"] == card_id
+        assert card_row(client, card_id) == before
+    assert client.post("/api/undo").json()["undone"] is False
+    # The card brought back can be rated again.
+    assert rate(client, history[0][0], "request-again", reps=undone["card"]["reps"]).status_code == 200
+
+
+def test_undo_takes_back_a_skip_before_the_rating_under_it(client):
+    first = start(client)["card"]
+    second = rate(client, first["id"]).json()["card"]
+    client.post("/api/skip", json={"card_id": second["id"]})
+
+    undone = client.post("/api/undo").json()
+    assert undone["undone"] and not undone["rated"] and undone["card"]["id"] == second["id"]
+    assert client.get("/api/skipped").json() == []
+    assert client.post("/api/undo").json()["card"]["id"] == first["id"]
+
+
+def test_random_deck_by_deck_finishes_a_deck_before_the_next(client):
+    col = client.app.state.store.col
+    for deck in ("Alpha", "Beta", "Gamma"):
+        for i in range(3):
+            add(col, col.models.by_name("Basic_"), deck, Front=f"{deck} {i}", Back="Antwort")
+    card = client.post("/api/session", json={"random": True, "grouped": True}).json()["card"]
+    seen = []
+    while card:
+        seen.append(card["deck"])
+        card = rate(client, card["id"], f"request-{len(seen):04}", rating=4, reps=card["reps"]).json()["card"]
+    changes = [deck for i, deck in enumerate(seen) if i == 0 or seen[i - 1] != deck]
+    assert len(changes) == len(set(seen)) == 4   # each deck once, T included
+
+
+def test_audio_that_cannot_be_made_is_not_answered_as_a_restarting_server(client, monkeypatch):
+    def fail(*args):
+        raise SpeechError("Speech service unreachable")
+
+    monkeypatch.setattr(Speech, "audio", fail)
+    audio_id = start(client)["card"]["question"][0]["audio"][0]
+    assert client.get(f"/api/audio/{audio_id}").status_code == 424   # the browser retries 502 to 504
+
+
+def test_undo_still_reaches_a_rating_after_a_new_session(client):
+    card = start(client)["card"]
+    before = card_row(client, card["id"])
+    rate(client, card["id"])
+    start(client)
+    assert client.post("/api/undo").json()["card"]["id"] == card["id"]
+    assert card_row(client, card["id"]) == before
 
 
 def test_random_mode_does_not_repeat_a_card_just_rated_again(client):

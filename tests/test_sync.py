@@ -85,6 +85,76 @@ def test_download_review_and_sync_back(tmp_path, server):
     store.close()
 
 
+def test_a_wrong_rating_can_be_taken_back_after_it_was_synced(tmp_path, server):
+    col, auth = desktop(tmp_path, server)
+    store = AnkiStore(tmp_path / "app" / "collection" / "collection.anki2")
+    store.endpoint, store.sync_media = server, False
+    store.sync_login("owner", "secret")
+    store.full_download()
+    deck = next(d for d in store.decks() if d["name"] == "Deck")
+    card_id = store.queue(deck["id"])[0][0]
+    store.answer(deck["id"], card_id, 0, 4)
+    assert store.sync()["state"] == "ok"
+
+    assert store.undo() == card_id
+    assert store.queue(deck["id"])[1]["new"] == 1   # due again, and the daily limit has it back
+    assert store.sync()["state"] == "ok"            # an ordinary sync, never a full one
+    col.sync_collection(auth, False)
+    card = col.get_card(card_id)
+    assert (card.reps, card.queue) == (0, 0)        # the account has the correction
+    store.answer(deck["id"], card_id, 0, 1)         # and it can be rated again
+    assert store.sync()["state"] == "ok"
+    col.sync_collection(auth, False)
+    assert col.get_card(card_id).reps == 1
+    col.close()
+    store.close()
+
+
+def test_a_rating_reviewed_elsewhere_since_is_not_taken_back(tmp_path, server):
+    col, auth = desktop(tmp_path, server)
+    store = AnkiStore(tmp_path / "app" / "collection" / "collection.anki2")
+    store.endpoint, store.sync_media = server, False
+    store.sync_login("owner", "secret")
+    store.full_download()
+    deck = next(d for d in store.decks() if d["name"] == "Deck")
+    card_id = store.queue(deck["id"])[0][0]
+    store.answer(deck["id"], card_id, 0, 3)
+    store.sync()
+    time.sleep(1.1)   # Anki tells newer from older by the second
+    col.sync_collection(auth, False)
+    col.sched.set_due_date([card_id], "5")
+    col.sync_collection(auth, False)
+    store.sync()
+
+    assert store.undo() is None
+    assert store.col.get_card(card_id).ivl == col.get_card(card_id).ivl
+    col.close()
+    store.close()
+
+
+@pytest.mark.parametrize("parent", [False, True])
+def test_an_undone_new_card_is_back_within_the_daily_limit(tmp_path, parent):
+    store = AnkiStore(tmp_path / "app" / "collection" / "collection.anki2")
+    store.path.parent.mkdir(parents=True)
+    col = Collection(str(store.path))
+    for i in range(3):
+        note = col.new_note(col.models.by_name("Basic"))
+        note["Front"], note["Back"] = f"Frage {i}", "Antwort"
+        col.add_note(note, col.decks.id("Top::Sub"))
+    config = col.decks.config_dict_for_deck_id(col.decks.id("Top::Sub"))
+    config["new"]["perDay"] = 1
+    col.decks.update_config(config)
+    deck = col.decks.id("Top" if parent else "Top::Sub")
+    col.close()
+
+    card_id = store.queue(deck)[0][0]
+    store.answer(deck, card_id, 0, 4)
+    assert store.queue(deck)[1]["new"] == 0
+    assert store.undo() == card_id
+    assert store.queue(deck)[0] == [card_id] and store.queue(deck)[1]["new"] == 1
+    store.close()
+
+
 def test_the_app_reaches_anki_through_the_container(settings, collection):
     service = create_anki(settings)
     client = TestClient(service, headers={"Authorization": f"Bearer {settings.app_token}"})

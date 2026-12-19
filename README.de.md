@@ -111,7 +111,9 @@ sprich los. Die [Kochbücher](#deinen-aufbau-wählen) führen durch jeden Aufbau
 ## Sprachbefehle
 
 Jeder Sprachbefehl beginnt mit „Befehl“, zum Beispiel „Befehl aufdecken“. Deine
-Antwort kannst du ruhig laut sagen: Ohne „Befehl“ davor passiert nichts.
+Antwort kannst du ruhig laut sagen: Ohne „Befehl“ davor passiert nichts. Ein
+Befehl unterbricht die App auch, während sie eine Karte vorliest (ihre eigenen kurzen
+Meldungen und die Hilfe nicht). Eine gesprochene Bewertung wird bestätigt: „Drücke gut!“
 
 | Macht | Sag „Befehl …“ |
 |---|---|
@@ -119,11 +121,12 @@ Antwort kannst du ruhig laut sagen: Ohne „Befehl“ davor passiert nichts.
 | Bewerten | nochmal · schwer · gut · leicht |
 | Nochmal hören, Beispiel hören | wiederholen · beispiel |
 | Eine neue Erklärung, bei jeder Anfrage | erklär mir mehr |
-| Rückgängig, Karte für heute überspringen | zurück · überspringen |
+| Rückgängig (nochmal für die Karte davor), Karte für heute überspringen | zurück · überspringen |
 | Karte markieren, die falsch klingt (noch einmal: entfernen) | markieren |
 | Pause, weiter, beenden | pause · weiter · stopp |
 | Dunkler Bildschirm an, aus (oder tippen) | dunkel · hell |
 | Zufällige Sitzung aus der Stapelliste | zufällig |
+| Dasselbe, aber ein Stapel nach dem anderen | nach Stapel |
 | Befehle vorlesen lassen | hilfe |
 
 Der Bildschirm zeigt, was verstanden wurde.

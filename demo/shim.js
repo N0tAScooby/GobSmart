@@ -62,13 +62,18 @@
   }
 
   let sessionStarted = false;
-  function startSession({ deck_id: deckId, random }) {
+  function startSession({ deck_id: deckId, random, grouped }) {
     const deck = data.decks.find((d) => d.id === deckId);
     if (deckId && !deck) return fail('Unknown deck', 404);
     const cards = data.cards.filter((c) => open(c) && inDeck(deck?.name, c.deck));
     // Reviews first, then new cards, as in Anki; or all mixed up.
     const order = (c) => ({ learn: 0, review: 1, new: 2 })[state.get(c.id)];
-    queue = (random ? shuffle(cards) : cards.slice().sort((a, b) => order(a) - order(b))).map((c) => c.id);
+    const mixed = random ? shuffle(cards) : cards.slice().sort((a, b) => order(a) - order(b));
+    if (grouped) {   // one deck after the other, the decks in the order their first card came up
+      const decks = [...new Set(mixed.map((c) => c.deck))];
+      mixed.sort((a, b) => decks.indexOf(a.deck) - decks.indexOf(b.deck));
+    }
+    queue = mixed.map((c) => c.id);
     undo.length = 0;
     sessionStarted = true;
     return next();
@@ -116,13 +121,14 @@
     const before = undo.pop();
     if (!before) return json({ undone: false, ...position() });
     const saved = JSON.parse(before);
+    const rated = saved.reviewedToday !== reviewedToday;
     queue = saved.queue;
     state.clear();
     saved.state.forEach(([id, value]) => state.set(id, value));
     skipped.clear();
     saved.skipped.forEach((id) => skipped.add(id));
     reviewedToday = saved.reviewedToday;
-    return json({ undone: true, ...position() });
+    return json({ undone: true, rated, ...position() });
   }
 
   function skip({ card_id: id }) {

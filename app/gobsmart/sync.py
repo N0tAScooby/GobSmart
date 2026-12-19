@@ -131,7 +131,6 @@ class Syncing:
             account["state"] = FULL.get(output.required, "ok")
             if account["state"] == "ok":
                 account["last"] = int(time.time())
-                self._undo_step = None  # syncing ends Anki's undo history
                 self._dirty = False
             self._save(account)
             return self.sync_status()
@@ -184,7 +183,8 @@ class Syncing:
                     self.col.reopen(after_full_sync=True)
                 account = {**self._load(), "state": "ok", "last": int(time.time())}
                 self._save(account)
-                self._undo_step, self._dirty = None, False
+                self._rated.clear()
+                self._dirty = False
                 if self.sync_media:
                     self.col.sync_media(auth)  # continues in the background
             except Exception as error:
