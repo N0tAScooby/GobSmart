@@ -7,6 +7,7 @@ from anki.lang import set_lang
 from conftest import DEFAULTS, add, add_notetype
 from gobsmart.cards import Rules, Skip
 from gobsmart.detect import Detector
+from gobsmart.rewrite import LATIN
 from gobsmart.store import AnkiStore
 
 GAP = {"de": "Lücke", "en": "blank", "es": "hueco"}
@@ -147,6 +148,61 @@ def test_the_language_of_each_field_is_detected(tmp_path):
     assert chosen.question[0].lang == "en"  # what you set yourself wins
 
 
+def test_a_hint_in_the_other_language_does_not_change_a_vocabulary_field(tmp_path):
+    col = Collection(str(tmp_path / "c.anki2"))
+    basic = col.models.by_name("Basic")
+    pairs = [("der Hund läuft jeden Morgen durch den Park", "el perro corre por el parque cada mañana"),
+             ("das Haus ist wirklich sehr groß und schön", "la casa es muy grande y muy bonita"),
+             ("morgen gehen wir mit den Kindern an den Strand", "mañana vamos a la playa con los niños"),
+             ("ich möchte bitte eine Tasse Kaffee mit Milch", "quiero una taza de café con leche")] * 6
+    hinted = ("der Stuhl (nicht: la mesa que está en la cocina)", "la silla")
+    cards = [add(col, basic, "Vocab", Front=de, Back=es)[0] for de, es in pairs + [hinted]]
+    col.close()
+    store = AnkiStore(tmp_path / "c.anki2")
+    data = store.card(cards[-1])
+    detected = Detector(store).fields(data.deck, data.notetype, data.fields)
+    store.close()
+    assert detected == {"Front": "de", "Back": "es"}
+
+
 def test_too_little_text_stays_undecided():
     detector = Detector(None)
-    assert detector.judge(["CPU", "RAM"]) is None and detector.judge([]) is None
+    assert detector.judge(["CPU", "RAM"]) == (None, 0, 0) and detector.judge([]) == (None, 0, 0)
+
+
+GERMAN = [("Was passiert beim Kochen von Wasser auf einem hohen Berg?",
+           "Das Wasser kocht schon bei niedrigerer Temperatur, weil der Luftdruck kleiner ist."),
+          ("Warum ist der Himmel am Tag für uns meistens blau?",
+           "Das kurzwellige Licht wird in der Luft viel stärker gestreut als das langwellige."),
+          ("Wie entsteht eigentlich der Tau am frühen Morgen?",
+           "Die Luft kühlt in der Nacht ab und kann dann nicht mehr so viel Wasser halten."),
+          ("Weshalb schwimmt ein Stück Eis auf dem Wasser?",
+           "Gefrorenes Wasser ist weniger dicht als flüssiges und wird deshalb nach oben gedrückt.")]
+ENGLISH = [("What is a rainbow made of?",
+            "Sunlight that is split into its colours by the small drops of water in the air."),
+           ("Why does bread rise when you bake it with yeast?",
+            "The yeast produces a gas which is trapped in the dough and makes it expand.")]
+
+
+@pytest.mark.parametrize("german", [2, 40])   # cards of each: a deck that is plainly mixed, and one that hides it
+def test_a_card_in_another_language_than_its_deck_is_read_in_its_own(tmp_path, german):
+    col = Collection(str(tmp_path / "c.anki2"))
+    basic = col.models.by_name("Basic")
+    cards = [add(col, basic, "Science", Front=front, Back=back)[0] for front, back in GERMAN * german + ENGLISH]
+    col.close()
+    store, rules = AnkiStore(tmp_path / "c.anki2"), Rules(DEFAULTS)
+    detector = Detector(store)
+
+    def languages(card_id):
+        data = store.card(card_id)
+        spoken = rules.speak(data, default="en", detected=detector.fields(data.deck, data.notetype, data.fields))
+        return spoken.question[0].lang, spoken.answer[0].lang
+
+    assert [languages(card) for card in cards[-2:]] == [("en", "en")] * 2
+    assert languages(cards[0]) == ("de", "de")
+    store.close()
+
+
+def test_only_cards_with_latin_anatomy_are_rewritten_again():
+    assert all(LATIN.search(text) for text in ("Die Vena cava ist groß.", "the jejunum and the ileum"))
+    assert not any(LATIN.search(text) for text in ("os quiero mucho", "la vena del brazo", "der Sinus von x"))

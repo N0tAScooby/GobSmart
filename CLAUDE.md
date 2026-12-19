@@ -90,6 +90,7 @@ a requirement, add it here in the same turn.
 
 - The language of cards is detected from a sample of each deck; setting it by
   hand is only a correction.
+- A deck may mix languages: each card is then read in its own language, never the deck majority's.
 - Explanations may think and have a larger token budget than rewriting.
 - Good logging: failures must show their reason (never card text, speech, keys).
 - Containers stay hardened and networks segmented: only the web server is exposed.
@@ -133,6 +134,9 @@ a requirement, add it here in the same turn.
   "Stapel: Mathe eins.", abbreviations like AV expanded by the rewrite.
 - LaTeX formulas are displayed typeset in the app, not as source.
 - Words of another language inside a card are read by that language's voice.
+- The rewrite fixes obvious typos in what is spoken (never facts, never the card itself).
+- Latin medical terms: the rewrite respells them for the card's language. Picked by ear with Jürgen and
+  Anna: "Weena Portä", "Jejuhnum", "Du-odehnum" / "Veena portee", "Jejoonum", "Doo-oh-deenum".
 - "Befehl zufällig" on the deck list starts a session.
 - On the start screen a dialog (once per visit) loads the Vosk model and asks for the microphone
   from one tap, so the first session already listens; "Not now" skips it.

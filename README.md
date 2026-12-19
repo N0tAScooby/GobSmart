@@ -194,8 +194,8 @@ run `docker compose up -d` again (with `--build` after changing code).
 - **Which fields are read:** any note type works, following its card template. To
   adjust (other language per field, recordings, example sentences), write your own
   rules to `/data/cards.toml`; `app/cards.toml` shows the format.
-- **Card language** is detected per deck and field from a sample of the cards.
-  ⚙️ corrects a deck, and sets the language used when detection is unsure.
+- **Card language** is detected per deck and field from a sample of the cards; where a deck mixes
+  languages, each card goes by its own text. ⚙️ corrects a deck, and sets the language used when detection is unsure.
 - **Command line:** `docker compose exec app python -m gobsmart.cli pregen --dry-run`
 - **Moving generated audio to another installation:** ⚙️ → "Move audio", or `export-audio` / `import-audio`
   on the command line. See the [small server cookbook](docs/cookbook/small-server.md#3-move-the-audio).

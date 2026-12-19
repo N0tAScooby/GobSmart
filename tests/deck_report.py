@@ -32,8 +32,9 @@ def report(package: Path, samples: int):
     for card_id in ids:
         try:
             data = store.card(card_id)
-            found = detector.fields(data.deck, data.notetype)
-            languages.setdefault(data.notetype, found)
+            languages.setdefault(data.notetype, detector.fields(data.deck, data.notetype))
+            found = detector.fields(data.deck, data.notetype,
+                                    {name: data.fields.get(name, "") for name in data.question_fields + data.answer_fields})
             result = rules.speak(data, formulas=True, default="en", detected=found)
         except Exception as error:
             errors[f"{type(error).__name__}: {error}"[:120]] += 1

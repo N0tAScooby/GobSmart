@@ -251,7 +251,8 @@ def create_app(settings: Settings | None = None, speech: Speech | None = None,
 
     def speakable_card(data, formulas: bool):
         try:
-            detected = detector.fields(data.deck, data.notetype)
+            shown = {name: data.fields.get(name, "") for name in data.question_fields + data.answer_fields}
+            detected = detector.fields(data.deck, data.notetype, shown)
         except Exception as error:  # a guess is not worth failing a review over
             log.warning("Language detection failed for %s: %s", data.deck, type(error).__name__)
             detected = {}

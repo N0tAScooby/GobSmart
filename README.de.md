@@ -202,8 +202,8 @@ hat).
   Kartenvorlage. Zum Anpassen (andere Sprache je Feld, Aufnahmen, Beispielsätze)
   schreib eigene Regeln nach `/data/cards.toml`; `app/cards.toml` zeigt das Format.
 - **Kartensprache** wird pro Stapel und Feld aus einer Stichprobe der Karten
-  erkannt. ⚙️ korrigiert einen Stapel und legt die Sprache fest, die gilt, wenn
-  die Erkennung unsicher ist.
+  erkannt; wo ein Stapel Sprachen mischt, zählt der Text der einzelnen Karte. ⚙️ korrigiert
+  einen Stapel und legt die Sprache fest, die gilt, wenn die Erkennung unsicher ist.
 - **Kommandozeile:** `docker compose exec app python -m gobsmart.cli pregen --dry-run`
 - **Erzeugtes Audio auf eine andere Installation bringen:** ⚙️ → „Audio übertragen“, oder `export-audio` /
   `import-audio` auf der Kommandozeile. Siehe das [Kochbuch „Kleiner Server“](docs/cookbook/small-server.de.md#3-das-audio-übertragen).
