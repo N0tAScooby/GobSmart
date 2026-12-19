@@ -18,6 +18,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from .deckname import DeckNames
+from . import pictures
 from .cards import Part, Rules, Skip, clean
 from .config import Settings, load_token
 from . import logs, prices
@@ -98,6 +99,7 @@ class SessionBody(BaseModel):
     random: bool = False  # due cards of all decks, in shuffled order
     sync: bool = True  # false: the client has just synced
     grouped: bool = False  # random, but one deck after the other
+    look: bool = False     # only the cards that cannot be done by ear, read on screen
 
 
 class AnswerBody(BaseModel):
@@ -177,7 +179,8 @@ def create_app(settings: Settings | None = None, speech: Speech | None = None,
              settings.choice("rewrite"), settings.choice("explain"), dict(settings.choices) or "none")
     audio_index: dict = {}  # audio id -> ("tts", text, lang) or ("media", file name)
     # Kept on disk too: a restart must not end a review in progress.
-    session = {"deck_id": None, "random": False, "seed": "", "deck_of": {}, "done": [], "grouped": False, "current": "", **state.session()}
+    session = {"deck_id": None, "random": False, "seed": "", "deck_of": {}, "done": [], "grouped": False, "current": "", "look": False,
+               **state.session()}
     failures = collections.defaultdict(collections.deque)
 
     def authorize(request: Request):
@@ -365,12 +368,64 @@ def create_app(settings: Settings | None = None, speech: Speech | None = None,
     coming: list = []   # the card ids after the one being asked, for the browser to fetch ahead
 
     def save_session():
-        state.save_session({k: session[k] for k in ("deck_id", "random", "seed", "done", "grouped", "current")})
+        state.save_session({k: session[k] for k in ("deck_id", "random", "seed", "done", "grouped", "current", "look")})
 
     def done(kind: str, card_id: int):
         """Remember a rating or skip, for "undo"."""
         session["done"] = [*session["done"], [kind, card_id]][-100:]
         save_session()
+
+    def by_ear(data) -> str:
+        """Why this card has to be looked at, or "" if the voice review asks it. Never asks a model."""
+        spoken = rules.speak(data, rewriter.enabled)
+        if isinstance(spoken, Skip):
+            return spoken.reason
+        if not settings.live_generation and isinstance(rules.speak(data, False), Skip):
+            spoken = speakable_card(data, True)   # in the languages the rewrite was stored under
+            items = [(p.lang, p.text) for p in spoken.question + spoken.answer if p.text and not p.media]
+            if items and rewriter.rewrite(data.deck, items, ask=False) is None:
+                return "formula"   # making audio in reviews is off, and no rewrite is stored
+        return ""
+
+    verdicts: dict = {}   # card id -> (has to be looked at, when that was found out)
+
+    def looked_at(card_id: int) -> bool:
+        """Remembered for a while: finding the few such cards means reading every due one."""
+        known = verdicts.get(card_id)
+        if known is None or time.monotonic() - known[1] > 600:
+            known = verdicts[card_id] = (by_ear(store.card(card_id)) not in ("", "deck excluded"), time.monotonic())
+        return known[0]
+
+    def blocks(data, names: list, answer: bool) -> list:
+        """pictures.side with the files turned into ids the browser can fetch."""
+        def register_file(name):
+            item = ("media", name)
+            media_id = hashlib.sha256(repr(item).encode()).hexdigest()[:32]
+            audio_index[media_id] = item
+            return media_id
+
+        result = pictures.side(data, names, answer)
+        for block in result:
+            for key in ("file", "over"):
+                if key in block:
+                    block["id" if key == "file" else key] = register_file(block.pop(key))
+        return result
+
+    def media_of(data) -> dict:
+        return {"question": blocks(data, data.question_fields, False),
+                "answer": blocks(data, data.answer_fields, True)}
+
+    def plain(card_id: int, spoken, shown: dict) -> None:
+        """A side with neither text nor picture: what Anki itself renders."""
+        question, answer = store.rendered(card_id)
+        for side, media, rendered in ((spoken.question, shown["question"], question),
+                                        (spoken.answer, shown["answer"], answer)):
+            if side or media:
+                continue
+            if text := clean(rendered):
+                side.append(Part(text, settings.card_lang))
+            else:
+                side.append(Part("—", settings.card_lang))   # a broken note: nothing at all on this side
 
     def next_card(first: int | None = None) -> dict:
         """The next card to ask. `first`: a card just brought back, shown before the others."""
@@ -383,23 +438,41 @@ def create_app(settings: Settings | None = None, speech: Speech | None = None,
             if card_id in skipped:
                 reasons["marked by you"] += 1
                 continue
-            data = store.card(card_id)
-            spoken, voice = spoken_for(data)
-            if isinstance(spoken, Skip):
-                reasons[spoken.reason] += 1
-                log.debug("Card %d left out: %s", card_id, spoken.reason)
+            if session["look"] and not looked_at(card_id):
                 continue
-            coming[:] = card_ids[position + 1:]
+            data = store.card(card_id)
+            if session["look"]:
+                spoken = rules.look(data, settings.card_lang)
+                shown = media_of(data)
+                if not (spoken.question or shown["question"]) or not (spoken.answer or shown["answer"]):
+                    plain(card_id, spoken, shown)
+                voice = {"question": spoken.question, "answer": spoken.answer, "example": []}
+            else:
+                spoken, voice = spoken_for(data)
+                if isinstance(spoken, Skip):
+                    reasons[spoken.reason] += 1
+                    log.debug("Card %d left out: %s", card_id, spoken.reason)
+                    continue
+                shown = media_of(data)
+            coming[:] = [] if session["look"] else card_ids[position + 1:]
             if session["current"] != data.deck:
                 session["current"] = data.deck
                 save_session()
-            ahead.submit(look_ahead, [c for c in card_ids[position + 1:position + 4] if c not in skipped])
+            if not session["look"]:
+                ahead.submit(look_ahead, [c for c in card_ids[position + 1:position + 4] if c not in skipped])
+
+            def said(parts, voiced):
+                if not session["look"]:
+                    return register(parts, voiced)
+                # read on screen: only the collection's own recordings have sound
+                return [register([p])[0] if p.media else {"text": p.text, "lang": p.lang, "audio": []} for p in parts]
             return {
                 "card": {
                     "id": card_id, "reps": data.reps, "deck": data.deck, "flagged": card_id in state.flagged(),
-                    "question": register(spoken.question, voice["question"]),
-                    "answer": register(spoken.answer, voice["answer"]),
-                    "example": register(spoken.example, voice["example"]),
+                    "question": said(spoken.question, voice["question"]),
+                    "answer": said(spoken.answer, voice["answer"]),
+                    "example": said(spoken.example, voice["example"]),
+                    "media": shown,
                     "intervals": store.intervals(card_id),
                     "explanations": explainer.saved(*card_text(data) or ("", "")),
                     # said by the PWA when the deck differs from the previous card's
@@ -423,6 +496,16 @@ def create_app(settings: Settings | None = None, speech: Speech | None = None,
         if isinstance(spoken, Skip):
             return None
         return tuple(" ".join(p.text for p in side) for side in (spoken.question, spoken.answer))
+
+    @app.get("/api/look")
+    def look(deck_id: int | None = None):
+        """How many due cards have to be looked at."""
+        if not store.exists:
+            return {"cards": 0}
+        decks = [deck_id] if deck_id else [d["id"] for d in store.decks() if d["depth"] == 0]
+        skipped = state.skipped()
+        ids = dict.fromkeys(c for deck in decks for c in store.queue(deck)[0])
+        return {"cards": sum(c not in skipped and looked_at(c) for c in ids)}
 
     @app.post("/api/explain")
     def explain(body: CardBody):
@@ -688,7 +771,7 @@ def create_app(settings: Settings | None = None, speech: Speech | None = None,
             # On its own thread: neither the session nor the look-ahead waits for the model.
             threading.Thread(target=decknames.learn, args=(names,), daemon=True).start()
         session.update(deck_id=body.deck_id, random=body.random, seed=secrets.token_hex(8),
-                       grouped=body.random and body.grouped, current="")
+                       grouped=body.random and body.grouped, current="", look=body.look)
         save_session()
         log.info("Session: %s, deck %s", ("random by deck" if body.grouped else "random") if body.random else "in order", body.deck_id or "all")
         return next_card()
@@ -745,7 +828,11 @@ def create_app(settings: Settings | None = None, speech: Speech | None = None,
             path = (folder / item[1]).resolve()
             if path.parent != folder or not path.is_file():
                 raise HTTPException(404, "Sound file is missing from the collection")
-            return Response(path.read_bytes(), media_type=mimetypes.guess_type(path.name)[0] or "audio/mpeg")
+            content = path.read_bytes()
+            if path.suffix.lower() == ".svg":
+                content = pictures.scalable(content)
+            return Response(content, media_type=mimetypes.guess_type(path.name)[0] or "audio/mpeg",
+                            headers={"X-Content-Type-Options": "nosniff"})
         speech.mark_live()
         try:
             content, media_type = speech.joined(item[1]) if item[0] == "joined" else speech.audio(*item[1:])

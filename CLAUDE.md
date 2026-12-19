@@ -37,8 +37,14 @@ a requirement, add it here in the same turn.
 - Shipped clips use the owner's voices: Pocket TTS Jürgen (German) and Anna (English).
 - **Skip is for today only**, never for good: the card is back after Anki's rollover hour. It is
   GobSmart's own mark, not Anki's suspend (nothing in Anki changes), and audio is still made for it.
-- Skip cards that need looking at a picture. Language decks: read words, not
-  example sentences.
+- Every card in the owner's decks and in `test_decks/` should be reviewable, with its media and
+  card type. Cards that can be done by ear and cards that need looking stay strictly separate:
+  the voice review leaves the latter out (pictures, occlusion); "Cards to look at" reviews only
+  those, on screen and unread. It is an extra: the voice review stays the main purpose.
+- Cards reviewed by voice show their pictures too.
+- Nothing from the web is loaded by itself when a card is shown (embeds and remote pictures are
+  links). Card HTML is never put into the page.
+- Language decks: read words, not example sentences.
 - Say the deck title when it changes between cards.
 - Every "erklär mir mehr" writes a new explanation; earlier ones are kept.
 - A settings page chooses hosted or local per task and language, with audio

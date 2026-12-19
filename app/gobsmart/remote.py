@@ -60,6 +60,9 @@ class RemoteStore:
     def card(self, card_id):
         return CardData(**self._call("card", card_id))
 
+    def rendered(self, card_id):
+        return tuple(self._call("rendered", card_id))
+
     def answer(self, deck_id, card_id, reps, rating, think_ms=0):
         self._call("answer", deck_id, card_id, reps, rating, think_ms)
 

@@ -152,8 +152,12 @@ Shortcuts, as in desktop Anki:
 - **Made for listening:** says the deck name when it changes, plays your cards'
   own recordings, and reads only the words in language decks.
 - **Formulas** are shown typeset (LaTeX via KaTeX) and read aloud as words.
-- **Skips what you cannot answer by ear:** image occlusion and picture questions
-  are left untouched and stay due.
+- **Voice reviews skip what you cannot answer by ear:** image occlusion and
+  picture questions stay due. **Cards to look at** reviews exactly those on
+  screen, with their pictures and masks, separately from the voice review.
+- **Pictures** of the other cards are shown along with the reading. Embedded
+  videos and pictures from the web are links: nothing is loaded from outside
+  until you tap.
 - **Prepare audio ahead:** from the settings page, with a progress bar, or daily
   with `PREGEN_AT`. Hosted costs are shown before anything starts.
 - **Nothing is paid or computed twice:** audio and rewrites are kept per voice

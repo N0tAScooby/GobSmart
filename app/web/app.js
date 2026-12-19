@@ -380,7 +380,87 @@ async function keepAwake(on) {
   } catch { /* not supported or refused: the screen may turn off */ }
 }
 
-const text = (parts) => parts.map((p) => p.text).join('\n');
+const text = (parts) => parts.map((p) => p.text).filter(Boolean).join('\n');
+// A card read on screen has nothing to say but the collection's own recordings.
+const audible = (parts) => (studying?.look ? parts.filter((p) => p.audio.length) : parts);
+
+const SVG = 'http://www.w3.org/2000/svg';
+const element = (tag, props = {}) => Object.assign(document.createElement(tag), props);
+const vector = (tag, attributes) => {
+  const node = document.createElementNS(SVG, tag);
+  for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+  return node;
+};
+
+// A media file into an element. Fetched like the audio: the server wants the key.
+function source(node, id) {
+  load(id).then((url) => { node.src = url; }, () => missing(node));
+  node.onerror = () => missing(node);
+}
+function missing(node) {
+  node.replaceWith(element('p', { className: 'hint', textContent: t('pictureMissing') }));
+}
+
+// Anki's occlusion shapes, in fractions of the picture.
+function masks(shapes) {
+  const svg = vector('svg', { viewBox: '0 0 1 1', preserveAspectRatio: 'none', class: 'masks' });
+  const labels = [];
+  for (const s of shapes) {
+    const state = { class: s.state };
+    if (s.shape === 'rect') svg.append(vector('rect', { x: s.left, y: s.top, width: s.width, height: s.height, ...state }));
+    else if (s.shape === 'ellipse') svg.append(vector('ellipse', { cx: s.left + s.rx, cy: s.top + s.ry, rx: s.rx, ry: s.ry, ...state }));
+    else if (s.shape === 'polygon') svg.append(vector('polygon', { points: (s.points || []).join(' '), ...state }));
+    else if (s.shape === 'text') {
+      const label = element('span', { className: 'label', textContent: s.text });
+      label.style.left = `${s.left * 100}%`;
+      label.style.top = `${s.top * 100}%`;
+      labels.push(label);
+    }
+  }
+  return [svg, ...labels];
+}
+
+function block(entry) {
+  if (entry.kind === 'link') {
+    return element('a', { className: 'link', href: entry.url, target: '_blank', rel: 'noopener noreferrer',
+      textContent: t('openLink', new URL(entry.url, location.href).hostname) });
+  }
+  if (entry.kind === 'video') {
+    const video = element('video', { controls: true, playsInline: true });
+    source(video, entry.id);
+    return video;
+  }
+  const picture = element('figure');
+  const image = element('img', { alt: t('picture') });
+  picture.append(image);
+  source(image, entry.id);
+  if (entry.over) {
+    const mask = element('img', { className: 'over', alt: '' });
+    picture.append(mask);
+    source(mask, entry.over);
+  }
+  if (entry.masks) picture.append(...masks(entry.masks));
+  picture.onclick = () => picture.classList.toggle('big');   // small print on a phone
+  return picture;
+}
+
+function showPictures(media) {
+  $('questionMedia').replaceChildren(...(media?.question || []).map(block));
+  $('answerMedia').replaceChildren(...(media?.answer || []).map(block));
+  $('questionMedia').hidden = false;
+  $('answerMedia').hidden = true;
+}
+
+// The answer's copy of an occluded picture takes the question's place, not a second one below.
+function revealMedia() {
+  const again = new Set((card?.media?.answer || []).filter((e) => e.over || e.masks).map((e) => e.id));
+  (card?.media?.question || []).forEach((entry, i) => {
+    if (again.has(entry.id)) $('questionMedia').children[i].hidden = true;
+  });
+  $('answerMedia').hidden = false;
+}
+
+const mediaIds = (media) => [...(media?.question || []), ...(media?.answer || [])].flatMap((e) => [e.id, e.over].filter(Boolean));
 
 // `before` names announcements to make ahead of the next question.
 // `silently`: shown but paused, for coming back after a reload (sound needs a tap).
@@ -407,19 +487,22 @@ function render(state, before, silently = false) {
   // Large type for short cards; long ones step down so they still fit.
   const length = card ? Math.max(text(card.question).length, text(card.answer).length) : 0;
   $('card').className = length > 160 ? 'long' : length > 60 ? 'medium' : 'short';
+  if (mediaIds(card?.media).length) $('card').classList.add('pictured');
   $('card').scrollTop = 0;
   $('deckChange').hidden = true;
   showText($('answer'), card ? text(card.answer) : '');
   showText($('example'), card ? text(card.example) : '');
   $('answer').hidden = $('example').hidden = true;
   if (!sameCard) {
-    const keep = new Set([...coming, ...(card ? [...card.question, ...card.answer].flatMap((p) => p.audio) : [])]);
+    const keep = new Set([...coming, ...mediaIds(card?.media),
+      ...(card ? [...card.question, ...card.answer].flatMap((p) => p.audio) : [])]);
     for (const [id, promise] of blobs) {
       if (keep.has(id)) continue;
       promise.then(URL.revokeObjectURL, () => {});
       blobs.delete(id);
     }
   }
+  showPictures(card?.media);
   buttons();
   shownAt = performance.now();
   if (card) {
@@ -432,7 +515,7 @@ function render(state, before, silently = false) {
     if (silently) return;
     if (changed) showDeckChange();
     // The deck screen stays up until the question itself starts.
-    speak([...lead, ...card.question], true, (part) => { if (part >= lead.length) $('deckChange').hidden = true; })
+    speak([...lead, ...audible(card.question)], true, (part) => { if (part >= lead.length) $('deckChange').hidden = true; })
       .finally(() => { if (card && card.deck === announcedDeck && !speaking) $('deckChange').hidden = true; });
   } else {
     showDone();
@@ -465,8 +548,10 @@ function buttons() {
   $('reveal').disabled = !card || paused;
   for (const b of document.querySelectorAll('.rating')) b.disabled = !card || paused;
   $('exampleButton').hidden = !card || !card.example.length;
+  document.querySelector('#review [data-action=repeat]').hidden =
+    Boolean(card && studying?.look && !audible([...card.question, ...card.answer]).length);
   $('exampleButton').disabled = !revealed;
-  $('explainButton').hidden = !card || !revealed;
+  $('explainButton').hidden = !card || !revealed || Boolean(studying?.look);
   $('explanations').hidden = !revealed;   // saved ones would give the answer away
   $('flagButton').setAttribute('aria-pressed', Boolean(card?.flagged));
   $('flagButton').disabled = !card;
@@ -854,9 +939,11 @@ const actions = {
     revealed = true;
     thinkMs = performance.now() - shownAt;
     $('answer').hidden = false;
+    revealMedia();
     buttons();
-    $('card').scrollTop = $('answer').offsetTop - 40;   // a long question must not hide the answer
-    speak(card.answer);
+    // A long question must not hide the answer.
+    $('card').scrollTop = ($('answer').textContent ? $('answer') : $('answerMedia')).offsetTop - 40;
+    speak(audible(card.answer));
     fetchAhead();   // the server may have made more of the next cards by now
   },
   again: () => rate(1),
@@ -864,7 +951,7 @@ const actions = {
   good: () => rate(3),
   easy: () => rate(4),
   async explain() {
-    if (!card || !revealed || paused || explaining) return tone('error');
+    if (!card || !revealed || paused || explaining || studying?.look) return tone('error');
     explaining = true;
     stopAudio();
     tone('ok');   // heard: writing one takes a moment
@@ -881,7 +968,7 @@ const actions = {
     }
   },
   help() { announce('help'); },   // not awaited: a command must be able to interrupt it
-  repeat() { if (card) speak(lastSpoken || (revealed ? card.answer : card.question)); },
+  repeat() { if (card) speak(lastSpoken || audible(revealed ? card.answer : card.question)); },
   example() {
     if (!card || !revealed) return tone('error');
     if (!card.example.length) return announce('noexample');
@@ -937,6 +1024,8 @@ const actions = {
   },
   random: () => startSession({ random: true }),
   grouped: () => startSession({ random: true, grouped: true }),
+  look: () => startSession({ random: true, grouped: true, look: true }),
+  lookHere: () => startSession({ random: true, grouped: true, look: true, ...(root && { deck_id: root }) }),
   randomHere: () => startSession(root ? { random: true, deck_id: root } : { random: true }),
   groupedHere: () => startSession({ random: true, grouped: true, ...(root && { deck_id: root }) }),
   dueOnly() {
@@ -1087,6 +1176,11 @@ function renderDecks() {
     row.append(name, span(deck.new, 'new'), span(deck.learn, 'learn'), span(deck.review, 'due'));
     $('deckList').append(row);
   });
+  if (root !== lookRoot) {
+    lookRoot = root;
+    $('lookHere').hidden = true;
+    countHere();
+  }
   trail();
 }
 
@@ -1144,10 +1238,35 @@ async function showDecks(quiet) {
   if (last) $('resume').textContent = t('continueWith') + last.name.split('::').pop();
   say(status.collection ? '' : t('noCollection'));
   showAudioBanner(status);   // not awaited: counting takes a moment
+  offerLook();
   offerSave(status);
   show('decks');
   markDot(Math.round($('pages').scrollLeft / ($('pages').clientWidth || 1)));
   if (!quiet) { json('sync').then(showSync, () => showSync(null)); offerVoiceSetup(); }
+}
+
+// The way to the cards that cannot be done by ear, only where there are some.
+const countLook = (deck) => json('look' + (deck ? `?deck_id=${deck}` : '')).catch(() => null);
+
+function lookButton(id, found) {
+  $(id).hidden = !found?.cards;
+  if (found?.cards) $(id).textContent = t('lookCards', found.cards);
+}
+
+let allToLookAt = null;   // the count over all decks, asked once per visit of the deck screens
+let lookRoot = null;      // the deck the second button counts
+
+async function offerLook() {
+  lookRoot = root;
+  allToLookAt = await countLook();
+  lookButton('look', allToLookAt);
+  await countHere();
+}
+
+async function countHere() {
+  const deck = lookRoot;
+  const found = deck ? await countLook(deck) : allToLookAt;
+  if (deck === lookRoot) lookButton('lookHere', found);   // not if another deck was opened meanwhile
 }
 
 // A server that only plays audio made elsewhere says so when the next cards have none.

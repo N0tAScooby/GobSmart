@@ -13,6 +13,8 @@ SOUND = re.compile(r"\[sound:([^\]]+)\]")
 IMAGE = re.compile(r"<(img|svg|object)\b", re.I)
 FORMULA = re.compile(r"\\\(|\\\[|\[\$|\[latex\]|<math\b|<anki-mathjax\b", re.I)
 CLOZE = re.compile(r"\{\{c(\d+)::((?:(?!\{\{c\d+::|\}\}).)*?)(?:::((?:(?!\}\}).)*?))?\}\}", re.S)
+# Cloze Overlapping wraps each line as [[r::…]] or [[oc1::…]]; its script removes that, so must we.
+WRAPPER = re.compile(r"\[\[(?:r|oc\d*)::(.*?)\]\](?!\])", re.S)
 BREAK = re.compile(r"<\s*/?\s*(br|div|p|li|ul|ol|tr|table|h[1-6]|hr)\b[^>]*>", re.I)
 
 
@@ -20,6 +22,7 @@ def clean(value: str) -> str:
     """Field HTML to plain text, one line per block."""
     value = re.sub(r"<!--.*?-->|<(style|script)\b.*?</\1\s*>", " ", value, flags=re.S | re.I)
     value = SOUND.sub(" ", value)
+    value = WRAPPER.sub(r"\1", value)
     # Anki's own formula tags become the usual delimiters, or the tag stripping below would lose them.
     value = re.sub(r"<anki-mathjax\b[^>]*\bblock\b[^>]*>(.*?)</anki-mathjax>", r"\\[\1\\]", value, flags=re.S | re.I)
     value = re.sub(r"<anki-mathjax\b[^>]*>(.*?)</anki-mathjax>", r"\\(\1\\)", value, flags=re.S | re.I)
@@ -161,6 +164,37 @@ class Rules:
             question, answer = use_recording(question), use_recording(answer)
         example = self._parts(card, rule.get("example", []), lang, rule)
         return Spoken(question, answer, example)
+
+    def look(self, card, lang: str = "en") -> Spoken:
+        """A card that cannot be done by ear, as text to read on screen. Its pictures are
+        pictures.py's business; recordings stay playable."""
+        source = next((v for v in card.fields.values() if CLOZE.search(v) and "image-occlusion:" not in v), "")
+        if card.is_cloze and source:
+            number = card.ord + 1
+
+            def render(reveal):
+                text = source
+                while CLOZE.search(text):
+                    text = CLOZE.sub(lambda m: m.group(2) if reveal or int(m.group(1)) != number
+                                     else (m.group(3) or "[...]"), text)
+                return clean(text)
+
+            extra = [n for n in card.answer_fields if card.fields.get(n) != source]
+            return Spoken([Part(render(False), lang)], [Part(render(True), lang), *self._shown(card, extra, lang)])
+        return Spoken(self._shown(card, card.question_fields, lang), self._shown(card, card.answer_fields, lang))
+
+    def _shown(self, card, names, lang):
+        parts = []
+        for name in fields_to_read(card, names):
+            value = card.fields.get(name, "")
+            if "image-occlusion:" in value:
+                continue
+            text = clean(re.sub(r"</t[dh]>\s*(?=<t[dh]\b)", " · ", value, flags=re.I))
+            sounds = [s for s in SOUND.findall(value) if not re.search(r"(?i)\.(mp4|webm|ogv|mov|m4v)$", s)]
+            if text and not ID.fullmatch(text):   # hidden note numbers of add-ons
+                parts.append(Part(text, lang))
+            parts.extend(Part("", lang, s) for s in sounds)
+        return parts
 
     def _parts(self, card, names, lang, rule):
         parts = []

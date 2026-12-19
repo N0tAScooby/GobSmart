@@ -199,6 +199,12 @@ class AnkiStore(Syncing):
                 answer_fields=[name for name in back if name not in front],
             )
 
+    def rendered(self, card_id: int) -> tuple:
+        """Question and answer as Anki's templates render them; the answer without the repeated question."""
+        with self._lock:
+            output = self._get(card_id).render_output()
+        return output.question_text, re.split(r"(?i)<hr[^>]*\bid=[\"']?answer\b[^>]*>", output.answer_text)[-1]
+
     def _get(self, card_id: int):
         try:
             return self.col.get_card(card_id)

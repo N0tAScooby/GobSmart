@@ -36,6 +36,7 @@
         <p id="openCards"></p>
         <button class="primary sayNow" data-action="random"><span data-i18n="sayNow">Now say:</span><strong data-i18n="sayRandom">“Command random”</strong></button>
         <button class="chunky wide" data-action="grouped" data-i18n="grouped">Random, deck by deck: “Command by deck”</button>
+        <button id="look" class="chip" data-action="look" hidden></button>
         <p id="deckMic" class="mic" aria-live="polite"></p>
         <div id="saveRow">
           <button id="saveWeek" class="chip" data-action="saveWeek" data-i18n="saveWeek" hidden>Save audio for the next 7 days</button>
@@ -49,6 +50,7 @@
         <button id="randomHere" class="chunky wide" data-action="randomHere"></button>
         <button class="chunky wide" data-action="groupedHere" data-i18n="groupedShort">Random, deck by deck</button>
         <button id="resume" class="chunky wide" data-action="resumeDeck" hidden></button>
+        <button id="lookHere" class="chip" data-action="lookHere" hidden></button>
         <nav id="crumbs"></nav>
         <div class="table">
           <div class="deckrow head"><span data-i18n="deck">Deck</span><span data-i18n="new">New</span><span data-i18n="learn">Learn</span><span data-i18n="due">Due</span></div>
@@ -182,7 +184,9 @@
     </div>
     <div id="card">
       <div id="question"></div>
+      <div id="questionMedia" class="media"></div>
       <div id="answer" hidden></div>
+      <div id="answerMedia" class="media" hidden></div>
       <div id="example" hidden></div>
       <div id="explanations"></div>
       <div id="done" hidden><p id="doneTitle"></p><strong id="doneCount"></strong><p data-i18n="reviewsToday">reviews today</p><p id="doneStreak"></p></div>

@@ -155,8 +155,13 @@ Shortcuts, wie in Anki am Rechner:
 - **Zum Zuhören gemacht:** nennt den Stapelnamen, wenn er wechselt, spielt die
   Aufnahmen deiner Karten ab und liest in Sprachstapeln nur die Wörter.
 - **Formeln** werden gesetzt angezeigt (LaTeX über KaTeX) und als Wörter vorgelesen.
-- **Überspringt, was man nicht nach Gehör beantworten kann:** Bildverdeckung und
-  Bildfragen bleiben unberührt und bleiben fällig.
+- **Sprachwiederholungen überspringen, was man nicht nach Gehör beantworten
+  kann:** Bildverdeckung und Bildfragen bleiben fällig. **Karten zum Anschauen**
+  fragt genau diese am Bildschirm ab, mit Bildern und Abdeckungen, getrennt von
+  der Sprachwiederholung.
+- **Bilder** der anderen Karten werden beim Vorlesen mit angezeigt. Eingebettete
+  Videos und Bilder aus dem Netz sind Links: nichts wird von außen geladen, bevor
+  du darauf tippst.
 - **Audio vorab erzeugen:** auf der Einstellungsseite mit Fortschrittsbalken oder
   täglich mit `PREGEN_AT`. Kosten bei gehosteten Diensten werden vorher angezeigt.
 - **Nichts wird doppelt bezahlt oder berechnet:** Audio und Umschreibungen
