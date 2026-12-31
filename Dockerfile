@@ -1,4 +1,4 @@
-FROM python:3.15-slim@sha256:b70a7fb3e60ceaf202ec9643be7d05cfddd334840ec58c54cda64242d743e41d AS base
+FROM python:3.15-slim@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a AS base
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 WORKDIR /srv
 COPY app/requirements.txt .
@@ -26,7 +26,7 @@ USER gobsmart
 CMD ["uvicorn", "--factory", "gobsmart.main:create_app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--forwarded-allow-ips", "*"]
 
 # Speech recognition for the browser: library, German and English model, pinned by hash.
-FROM python:3.15-slim@sha256:b70a7fb3e60ceaf202ec9643be7d05cfddd334840ec58c54cda64242d743e41d AS vosk
+FROM python:3.15-slim@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a AS vosk
 WORKDIR /vendor
 ADD --checksum=sha256:fd16fc7e64c935d7a79cf07c8f67d84232b6485376a59144af8a234979a9a4b4 \
     https://registry.npmjs.org/vosk-browser/-/vosk-browser-0.0.8.tgz /tmp/vosk.tgz
